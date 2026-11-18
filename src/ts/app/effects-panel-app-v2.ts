@@ -14,15 +14,53 @@ import {
     getEffectOverrides,
     setEffectOverride,
 } from "../utils/effectOverrides.ts";
+import {
+    CrucibleEffect,
+    CrucibleEffectSystem,
+    CrucibleEffectTag,
+    CrucibleEffectTags,
+    CrucibleTagSet,
+    EFFECT_SECTIONS,
+    EffectSection,
+} from "../crucible.ts";
 
 const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
 const { TextEditor } = foundry.applications.ux;
 
+type SceneActor = Actor<TokenDocument<Scene> | null> | null;
+type PanelEffect = CrucibleEffect;
+
+interface EffectView {
+    id: string;
+    uuid: string;
+    name: string;
+    img: string;
+    tint: string;
+    section: EffectSection;
+    sortTime: number;
+    tags: CrucibleTagSet;
+    isHidden: boolean;
+    disabled: boolean;
+    suppressed: boolean;
+    expired: boolean;
+    isTemporary: boolean;
+    overlay: boolean;
+    maintain: string | null;
+    canRemove: boolean;
+    descriptionHTML: string;
+    parentDescriptionHTML: string | null;
+    parentName: string | null;
+}
+
+interface EffectSectionView {
+    id: EffectSection;
+    label: string;
+    effects: EffectView[];
+    showDivider: boolean;
+}
+
 interface ViewData {
-    temporaryEffects: EffectData[];
-    passiveEffects: EffectData[];
-    disabledTemporaryEffects: EffectData[];
-    disabledPassiveEffects: EffectData[];
+    effectSections: EffectSectionView[];
     canViewEffectsPanel: boolean;
     canViewEffectDetails: boolean;
     showDurationOverlays: boolean;
@@ -31,14 +69,6 @@ interface ViewData {
     iconSize: number;
     itemSize: number;
     badgeSize: number;
-}
-
-type SceneActor = Actor<TokenDocument<Scene> | null> | null;
-
-interface EffectData extends ActiveEffect<SceneActor | Actor<null> | Item<null>> {
-    timeLabel: string;
-    parentDescription: string | null;
-    isHidden: boolean;
 }
 
 class EffectsPanelAppV2 extends HandlebarsApplicationMixin(ApplicationV2) {
@@ -59,7 +89,7 @@ class EffectsPanelAppV2 extends HandlebarsApplicationMixin(ApplicationV2) {
     }
 
     static override DEFAULT_OPTIONS: DeepPartial<ApplicationConfiguration> = {
-        id: "effects-panel",
+        id: "crucible-effects-panel",
         window: {
             frame: false,
             minimizable: false,
@@ -71,7 +101,7 @@ class EffectsPanelAppV2 extends HandlebarsApplicationMixin(ApplicationV2) {
     static override PARTS = {
         effectsPanel: {
             id: "content",
-            template: "modules/dfreds-effects-panel/templates/effects-panel.hbs",
+            template: "modules/crucible-effects-panel/templates/effects-panel.hbs",
         },
     };
 
@@ -84,32 +114,35 @@ class EffectsPanelAppV2 extends HandlebarsApplicationMixin(ApplicationV2) {
     }
 
     #resolveVisibility(
-        effect: ActiveEffect<SceneActor | Actor<null> | Item<null>>,
+        effect: PanelEffect,
+        section: EffectSection,
         overrides: Record<string, string> = getEffectOverrides(),
     ): boolean {
         const override = overrides[this.#overrideKey(effect)];
 
         if (override) return override === EFFECT_DISPLAY.SHOW;
 
-        return this.#inheritedVisibility(effect);
+        return this.#inheritedVisibility(effect, section);
     }
 
-    #overrideKey(effect: ActiveEffect<SceneActor | Actor<null> | Item<null>>): string {
+    #overrideKey(effect: PanelEffect): string {
         return effect.name.slugify().replaceAll(".", "-");
     }
 
-    #inheritedVisibility(effect: ActiveEffect<SceneActor | Actor<null> | Item<null>>): boolean {
-        if (effect.disabled) return this.#settings.showDisabledEffects;
-        if (effect.isTemporary) return true;
+    #inheritedVisibility(effect: PanelEffect, section: EffectSection): boolean {
+        if (section === "disabled") return this.#settings.showDisabledEffects;
+        if (section === "suppressed") return this.#settings.showSuppressedEffects;
+        if (section === "temporary") return true;
         if (effect.showIcon === CONST.ACTIVE_EFFECT_SHOW_ICON.ALWAYS) return true;
-        return this.#settings.showPassiveEffects;
+        return this.#settings.showPersistentEffects;
     }
 
-    async #toggleEffectVisibility(effect: ActiveEffect<SceneActor | Actor<null> | Item<null>>): Promise<void> {
+    async #toggleEffectVisibility(effect: PanelEffect): Promise<void> {
         const key = this.#overrideKey(effect);
-        const shouldShow = !this.#resolveVisibility(effect);
+        const section = this.#getEffectSection(effect);
+        const shouldShow = !this.#resolveVisibility(effect, section);
 
-        if (shouldShow === this.#inheritedVisibility(effect)) {
+        if (shouldShow === this.#inheritedVisibility(effect, section)) {
             await deleteEffectOverride(key);
         } else {
             await setEffectOverride(key, shouldShow ? EFFECT_DISPLAY.SHOW : EFFECT_DISPLAY.HIDE);
@@ -119,69 +152,220 @@ class EffectsPanelAppV2 extends HandlebarsApplicationMixin(ApplicationV2) {
     }
 
     protected override async _prepareContext(_options: ApplicationRenderOptions): Promise<object> {
-        const temporaryEffects = [];
-        const passiveEffects = [];
-        const disabledTemporaryEffects = [];
-        const disabledPassiveEffects = [];
-
+        const actor = this.actor;
         const effects = this.#actorEffects;
         const token = this.token;
         const overrides = getEffectOverrides();
+        const canViewEffectDetails = game.user.role >= this.#settings.viewDetailsPermission;
 
-        for (const effect of effects) {
-            effect.isHidden = !this.#resolveVisibility(effect, overrides);
+        const visibleEffects = effects
+            .map((effect) => {
+                const section = this.#getEffectSection(effect);
+                return {
+                    effect,
+                    section,
+                    isHidden: !this.#resolveVisibility(effect, section, overrides),
+                };
+            })
+            .filter(({ isHidden }) => !isHidden || this.#isManageMode);
 
-            if (effect.isHidden && !this.#isManageMode) continue;
-
-            effect.description = await TextEditor.enrichHTML(
-                this.#replaceTokenVariables(game.i18n.localize(effect.description), token),
-                { relativeTo: effect },
-            );
-
-            if (effect.parent && effect.parent instanceof Item) {
-                effect.parentDescription = await TextEditor.enrichHTML(
-                    this.#replaceTokenVariables(
-                        // @ts-expect-error Item does not have a description property
-                        game.i18n.localize(effect.parent.system?.description?.value ?? ""),
-                        token,
-                    ),
-                    { relativeTo: effect.parent },
-                );
-            }
-
-            if (effect.disabled) {
-                if (effect.isTemporary) {
-                    disabledTemporaryEffects.push(effect);
-                } else {
-                    disabledPassiveEffects.push(effect);
-                }
-            } else {
-                if (effect.isTemporary) {
-                    temporaryEffects.push(effect);
-                } else {
-                    passiveEffects.push(effect);
-                }
-            }
-        }
+        const views = await Promise.all(
+            visibleEffects.map(({ effect, section, isHidden }) =>
+                this.#prepareEffectView({
+                    effect,
+                    section,
+                    isHidden,
+                    actor,
+                    token,
+                    canViewEffectDetails,
+                }),
+            ),
+        );
 
         const iconSize = this.#settings.iconSize;
-        const itemSize = iconSize + 8;
-        const badgeSize = Math.max(8, Math.round(iconSize * (15 / 42)));
 
         return {
-            temporaryEffects,
-            passiveEffects,
-            disabledTemporaryEffects,
-            disabledPassiveEffects,
+            effectSections: this.#buildSections(views),
             canViewEffectsPanel: game.user.role >= this.#settings.viewPermission,
-            canViewEffectDetails: game.user.role >= this.#settings.viewDetailsPermission,
+            canViewEffectDetails,
             showDurationOverlays: this.#settings.showDurationOverlays,
             hasEffects: effects.length > 0,
             isManageMode: this.#isManageMode,
             iconSize,
-            itemSize,
-            badgeSize,
+            itemSize: iconSize + 8,
+            badgeSize: Math.max(8, Math.round(iconSize * (15 / 42))),
         } satisfies ViewData;
+    }
+
+    async #prepareEffectView({
+        effect,
+        section,
+        isHidden,
+        actor,
+        token,
+        canViewEffectDetails,
+    }: {
+        effect: PanelEffect;
+        section: EffectSection;
+        isHidden: boolean;
+        actor: SceneActor | Actor<null> | null;
+        token: TokenDocument | foundry.data.PrototypeToken<Actor> | null;
+        canViewEffectDetails: boolean;
+    }): Promise<EffectView> {
+        const documentTags: CrucibleEffectTags = effect.getTags?.() ?? {};
+        const system = (effect as unknown as { system?: CrucibleEffectSystem }).system;
+        const tags = this.#mergeTags(documentTags, system?.getTags?.() ?? {});
+        const itemParent = effect.parent instanceof Item ? effect.parent : null;
+
+        if (canViewEffectDetails && !tags.duration) {
+            tags.duration = this.#formatDuration(effect);
+        }
+
+        const description = typeof effect.description === "string" ? effect.description : "";
+        let descriptionHTML = "";
+        let parentDescriptionHTML: string | null = null;
+
+        if (canViewEffectDetails) {
+            descriptionHTML = await TextEditor.enrichHTML(this.#replaceTokenVariables(description, token), {
+                relativeTo: effect,
+            });
+
+            if (!descriptionHTML && itemParent) {
+                const parentDescription = this.#getItemDescription(itemParent);
+                if (parentDescription) {
+                    parentDescriptionHTML = await TextEditor.enrichHTML(
+                        this.#replaceTokenVariables(parentDescription, token),
+                        { relativeTo: itemParent },
+                    );
+                }
+            }
+        }
+
+        return {
+            id: effect.id ?? "",
+            uuid: effect.uuid ?? "",
+            name: effect.name,
+            img: effect.img ?? "",
+            tint: effect.tint?.css ?? "",
+            section,
+            sortTime: documentTags.context?.t ?? Number.POSITIVE_INFINITY,
+            tags,
+            isHidden,
+            disabled: section === "disabled",
+            suppressed: section === "suppressed",
+            expired: effect.duration.expired,
+            isTemporary: section === "temporary",
+            overlay: Boolean(effect.flags?.core?.overlay),
+            maintain: this.#prepareMaintain(effect, actor, system),
+            canRemove: this.#canRemoveEffect(effect, actor),
+            descriptionHTML,
+            parentDescriptionHTML,
+            parentName: itemParent?.name ?? null,
+        };
+    }
+
+    #mergeTags(documentTags: CrucibleEffectTags, systemTags: CrucibleTagSet): CrucibleTagSet {
+        const tags: CrucibleTagSet = { ...systemTags };
+        const activation = documentTags.activation ?? {};
+
+        for (const [key, value] of Object.entries(activation) as [string, string | CrucibleEffectTag | undefined][]) {
+            if (value !== undefined) tags[key] = value;
+        }
+
+        for (const [key, value] of Object.entries(documentTags.statuses ?? {}) as [
+            string,
+            string | CrucibleEffectTag | undefined,
+        ][]) {
+            if (tags[key] === undefined && value !== undefined) {
+                tags[key] =
+                    typeof value === "string"
+                        ? {
+                              label: value,
+                              tooltipType: "condition",
+                              dataset: { condition: key },
+                          }
+                        : value;
+            }
+        }
+
+        return tags;
+    }
+
+    #getItemDescription(item: Item): string {
+        const system = (item as unknown as { system?: { description?: unknown } }).system;
+        const description = system?.description;
+
+        if (typeof description === "string") return description;
+
+        if (description && typeof description === "object") {
+            const richDescription = description as { public?: string; value?: string };
+            return richDescription.public ?? richDescription.value ?? "";
+        }
+
+        return "";
+    }
+
+    #formatDuration(effect: PanelEffect): string {
+        if (effect.duration.value === Infinity) {
+            return game.i18n.localize("EffectsPanel.Unlimited");
+        }
+
+        return effect.duration.label ?? `${effect.duration.value} ${effect.duration.units}`;
+    }
+
+    #prepareMaintain(
+        effect: PanelEffect,
+        actor: SceneActor | Actor<null> | null,
+        system: CrucibleEffectSystem | undefined,
+    ): string | null {
+        if (!actor || !system?.suppression?.maintenance) return null;
+
+        const maintainedEffects = (actor as unknown as { maintainedEffects?: PanelEffect[] }).maintainedEffects;
+        if (!maintainedEffects?.includes(effect)) return null;
+        if (game.combat?.combatant?.actor !== actor) return null;
+
+        const action = system.getMaintainAction?.();
+        return action?.cost?.focus
+            ? game.i18n.localize("EffectsPanel.MaintainCost").replace("{cost}", action.cost.focus)
+            : game.i18n.localize("EffectsPanel.Maintain");
+    }
+
+    #canRemoveEffect(effect: PanelEffect, actor: SceneActor | Actor<null> | null): boolean {
+        if (!actor?.testUserPermission(game.user, "OWNER")) return false;
+        if (game.user.role < this.#settings.allowRightClick) return false;
+        if (effect.parent instanceof Item && !this.#settings.allowRightClickingItemEffects) return false;
+        return true;
+    }
+
+    #buildSections(effects: EffectView[]): EffectSectionView[] {
+        const sections: EffectSectionView[] = [];
+        let showDivider = false;
+
+        for (const section of EFFECT_SECTIONS) {
+            const sectionEffects = effects
+                .filter((effect) => effect.section === section)
+                .sort((a, b) => a.sortTime - b.sortTime || a.name.localeCompare(b.name));
+
+            if (!sectionEffects.length) continue;
+
+            sections.push({
+                id: section,
+                label: game.i18n.localize(`EffectsPanel.Section${section.capitalize()}`),
+                effects: sectionEffects,
+                showDivider,
+            });
+            showDivider = true;
+        }
+
+        return sections;
+    }
+
+    #getEffectSection(effect: PanelEffect): EffectSection {
+        const section = effect.getTags?.().context?.section;
+        if (section && EFFECT_SECTIONS.includes(section)) return section;
+        if (effect.disabled) return "disabled";
+        if (effect.isTemporary) return "temporary";
+        return "persistent";
     }
 
     protected override async _onRender(context: object, options: ApplicationRenderOptions): Promise<void> {
@@ -294,6 +478,14 @@ class EffectsPanelAppV2 extends HandlebarsApplicationMixin(ApplicationV2) {
             icon.addEventListener("dblclick", this.#onIconDoubleClick.bind(this));
         }
 
+        for (const button of this.element.querySelectorAll<HTMLElement>("button.effect-maintain")) {
+            button.addEventListener("click", this.#onMaintainClick.bind(this));
+        }
+
+        for (const button of this.element.querySelectorAll<HTMLElement>("button.effect-remove")) {
+            button.addEventListener("click", this.#onRemoveClick.bind(this));
+        }
+
         const manageToggle = this.element.querySelector<HTMLElement>("button.manage-toggle");
         manageToggle?.addEventListener("click", this.#onManageToggleClick.bind(this));
         manageToggle?.addEventListener("contextmenu", this.#onManageToggleRightClick.bind(this));
@@ -382,13 +574,14 @@ class EffectsPanelAppV2 extends HandlebarsApplicationMixin(ApplicationV2) {
 
         if (this.#isManageMode) return;
 
-        if (game.user.role < this.#settings.allowRightClick) return;
-
         const effect = this.#effectFromEvent(event);
         if (!effect) return;
 
+        if (!this.#canRemoveEffect(effect, this.actor)) return;
+
+        const section = this.#getEffectSection(effect);
         const rightClickBehavior = this.#getRightClickBehavior({
-            isTemporary: effect.isTemporary,
+            isTemporary: section === "temporary",
             isShiftOrAlt: event.shiftKey || event.altKey,
         });
 
@@ -404,11 +597,11 @@ class EffectsPanelAppV2 extends HandlebarsApplicationMixin(ApplicationV2) {
         if (isTemporary && isShiftOrAlt) {
             return this.#settings.temporaryEffectsShiftRightClickBehavior;
         } else if (!isTemporary && isShiftOrAlt) {
-            return this.#settings.passiveEffectsShiftRightClickBehavior;
+            return this.#settings.persistentEffectsShiftRightClickBehavior;
         } else if (isTemporary) {
             return this.#settings.temporaryEffectsRightClickBehavior;
         } else {
-            return this.#settings.passiveEffectsRightClickBehavior;
+            return this.#settings.persistentEffectsRightClickBehavior;
         }
     }
 
@@ -420,17 +613,16 @@ class EffectsPanelAppV2 extends HandlebarsApplicationMixin(ApplicationV2) {
     }: {
         eventX: number;
         eventY: number;
-        effect: ActiveEffect<SceneActor | Actor<null>>;
+        effect: PanelEffect;
         rightClickBehavior: string;
     }): Promise<void> {
-        if (effect.parent && effect.parent instanceof Item && !this.#settings.allowRightClickingItemEffects) {
+        if (effect.parent instanceof Item && !this.#settings.allowRightClickingItemEffects) {
             const item = effect.parent;
             ui.notifications.warn(game.i18n.localize("EffectsPanel.DisablingOrDeletingItemEffectsNotAllowed"), {
                 actions: [
                     {
                         label: game.i18n.localize("EffectsPanel.OpenItem"),
                         icon: "fas fa-suitcase",
-                        // @ts-expect-error ActiveEffect parent is typed as an actor only, so an Item parent narrows to never
                         callback: () => item.sheet?.render(true),
                     },
                 ],
@@ -484,6 +676,44 @@ class EffectsPanelAppV2 extends HandlebarsApplicationMixin(ApplicationV2) {
         }
     }
 
+    async #onMaintainClick(event: MouseEvent): Promise<void> {
+        event.preventDefault();
+        event.stopPropagation();
+
+        const effect = this.#effectFromEvent(event);
+        if (!effect) return;
+
+        const system = (effect as unknown as { system?: CrucibleEffectSystem }).system;
+        await system?.getMaintainAction?.()?.use?.();
+
+        this.refresh();
+    }
+
+    async #onRemoveClick(event: MouseEvent): Promise<void> {
+        event.preventDefault();
+        event.stopPropagation();
+
+        const effect = this.#effectFromEvent(event);
+        if (!effect) return;
+        if (!this.#canRemoveEffect(effect, this.actor)) return;
+
+        const confirmed = await DialogV2.confirm({
+            window: {
+                title: game.i18n.localize("EffectsPanel.RemoveEffect"),
+                controls: [],
+            },
+            content: `<p>${game.i18n
+                .localize("EffectsPanel.RemoveEffectContent")
+                .replace("{effect}", foundry.utils.escapeHTML(effect.name))}</p>`,
+            rejectClose: false,
+        });
+
+        if (!confirmed) return;
+
+        await effect.delete();
+        this.refresh();
+    }
+
     #onIconDoubleClick(event: Event): void {
         if (event.currentTarget === null) return;
 
@@ -492,31 +722,15 @@ class EffectsPanelAppV2 extends HandlebarsApplicationMixin(ApplicationV2) {
         this.#effectFromEvent(event)?.sheet?.render(true);
     }
 
-    #effectFromEvent(event: Event): ActiveEffect<SceneActor | Actor<null>> | undefined {
+    #effectFromEvent(event: Event): PanelEffect | undefined {
         const effectItem = (event.currentTarget as HTMLElement).closest<HTMLElement>(".effect-item");
         const effectId = effectItem?.dataset.effectId;
 
         return this.#getActorEffects(this.actor).find((effect) => effect.id === effectId);
     }
 
-    get #actorEffects(): EffectData[] {
-        const actor = this.actor;
-
-        if (!actor) return [];
-
-        const effects = this.#getActorEffects(actor);
-
-        return effects
-            .map((effect) => {
-                const effectData = effect.clone({}, { keepId: true }) as EffectData;
-
-                effectData.timeLabel = this.#determineTimeLabel(effect);
-
-                return effectData;
-            })
-            .filter((effectData) => {
-                return !effectData.isSuppressed || effectData.duration.expired;
-            });
+    get #actorEffects(): PanelEffect[] {
+        return this.#getActorEffects(this.actor);
     }
 
     get actor(): SceneActor | Actor<null> | null {
@@ -547,56 +761,8 @@ class EffectsPanelAppV2 extends HandlebarsApplicationMixin(ApplicationV2) {
         });
     }
 
-    #getActorEffects(actor: SceneActor | Actor<null> | null): ActiveEffect<SceneActor | Actor<null>>[] {
-        return [...(actor?.allApplicableEffects() ?? [])];
-    }
-
-    #determineTimeLabel(effect: ActiveEffect<SceneActor | Actor<null>>): string {
-        if (game.system.id === "demonlord") {
-            const dlResult = this.#handleDemonLordRemainingTime(effect);
-            if (dlResult) return dlResult;
-        }
-
-        if (effect.duration.value === Infinity) {
-            return game.i18n.localize("EffectsPanel.Unlimited");
-        }
-
-        return effect.duration.label ?? `${effect.duration.value} ${effect.duration.units}`;
-    }
-
-    #handleDemonLordRemainingTime(effect: ActiveEffect<SceneActor | Actor<null>>): string | null {
-        let tokenName;
-        const specialDuration = foundry.utils.getProperty(effect, "flags.demonlord.specialDuration") as
-            string | undefined;
-        if (specialDuration !== "None" && specialDuration !== undefined) {
-            tokenName = fromUuidSync(effect.origin?.substring(0, effect.origin.search(".Actor.")) ?? "")?.name;
-            switch (specialDuration) {
-                case "EndOfTheRound":
-                    return game.i18n.localize("EffectsPanel.EndOfTheRound");
-                case "NextAttackRoll":
-                    return game.i18n.localize("EffectsPanel.NextAttackRoll");
-                case "NextChallengeRoll":
-                    return game.i18n.localize("EffectsPanel.NextChallengeRoll");
-                case "TurnEndSource":
-                    return game.i18n.localize("EffectsPanel.TurnEnd") + ` [${tokenName}]`;
-                case "TurnStartSource":
-                    return game.i18n.localize("EffectsPanel.TurnStart") + ` [${tokenName}]`;
-                case "TurnEnd":
-                    return game.i18n.localize("EffectsPanel.TurnEnd");
-                case "TurnStart":
-                    return game.i18n.localize("EffectsPanel.TurnStart");
-                case "NextD20Roll":
-                    return game.i18n.localize("EffectsPanel.NextD20Roll");
-                case "NextDamageRoll":
-                    return game.i18n.localize("EffectsPanel.NextDamageRoll");
-                case "RestComplete":
-                    return game.i18n.localize("EffectsPanel.RestComplete");
-                default:
-                    return specialDuration;
-            }
-        }
-
-        return null;
+    #getActorEffects(actor: SceneActor | Actor<null> | null): PanelEffect[] {
+        return [...(actor?.allApplicableEffects() ?? [])] as unknown as PanelEffect[];
     }
 }
 

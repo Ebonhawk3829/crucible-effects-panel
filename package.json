@@ -1,7 +1,7 @@
 {
-    "name": "dfreds-effects-panel",
-    "version": "1.0.0",
-    "description": "A FoundryVTT module that adds a panel of active effects for the selected tokens.",
+    "name": "crucible-effects-panel",
+    "version": "0.1.0",
+    "description": "A Crucible-specific panel of active effects for the selected token.",
     "private": true,
     "type": "module",
     "scripts": {
@@ -18,7 +18,18 @@
         "lint:json": "eslint ./static",
         "lint:fix": "eslint ./src --fix && prettier --write --no-error-on-unmatched-pattern src/styles"
     },
-    "author": "DFreds (https://github.com/DFreds)",
+    "author": "Ebonhawk3829 (https://github.com/Ebonhawk3829)",
+    "contributors": [
+        "DFreds (https://github.com/DFreds)"
+    ],
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/Ebonhawk3829/crucible-effects-panel.git"
+    },
+    "bugs": {
+        "url": "https://github.com/Ebonhawk3829/crucible-effects-panel/issues"
+    },
+    "homepage": "https://github.com/Ebonhawk3829/crucible-effects-panel#readme",
     "license": "MIT",
     "engines": {
         "node": ">=24.14.1"

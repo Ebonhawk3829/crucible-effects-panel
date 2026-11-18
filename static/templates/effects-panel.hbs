@@ -1,55 +1,79 @@
 {{!-- Helper partial for effect items --}}
 {{#*inline "effect-item"}}
-    <div class="effect-item" data-effect-id="{{effect._id}}" style="height: {{itemSize}}px;">
+    <div class="effect-item" data-effect-id="{{effect.id}}" style="height: {{itemSize}}px;">
         <div class="effect-info">
-            <h1 class="effect-name">{{effect.name}}</h1>
-            {{#if canViewEffectDetails}}
-                {{#if effect.description}}
-                    <div class="effect-description">{{{effect.description}}}</div>
-                {{else if effect.parentDescription}}
-                    <h2 class="effect-description-header">{{localize "EffectsPanel.FromParent" parent=effect.parent.name}}</h2>
-                    <div class="effect-description">{{{effect.parentDescription}}}</div>
-                {{/if}}
-
-                <div class="panel-tags">
-                    <div class="panel-tag panel-tag_primary">{{#if (eq type "temporary")}}{{localize "EffectsPanel.Temporary"}}{{else}}{{localize "EffectsPanel.Passive"}}{{/if}}</div>
-                    <div class="panel-tag panel-tag_secondary">{{effect.timeLabel}}</div>
-                    {{#if effect.flags.core.overlay}}
-                        <div class="panel-tag panel-tag_tertiary">{{localize "EffectsPanel.Overlay"}}</div>
+            <header class="effect-header">
+                <h1 class="effect-name">{{effect.name}}</h1>
+                <div class="effect-actions">
+                    {{#if effect.maintain}}
+                        <button
+                            type="button"
+                            class="effect-control effect-maintain"
+                            data-tooltip="{{effect.maintain}}"
+                            data-tooltip-direction="LEFT"
+                        >
+                            <i class="fa-solid fa-repeat"></i>
+                            <span>{{effect.maintain}}</span>
+                        </button>
                     {{/if}}
-                    {{#if disabled}}
-                        <div class="panel-tag panel-tag_tertiary">{{localize "EffectsPanel.Disabled"}}</div>
-                    {{/if}}
-                    {{#if effect.parentDescription}}
-                        <div class="panel-tag panel-tag_alt">{{localize "EffectsPanel.FromParentItem"}}</div>
+                    {{#if effect.canRemove}}
+                        <button
+                            type="button"
+                            class="effect-control effect-remove"
+                            data-tooltip="{{localize 'EffectsPanel.RemoveEffect'}}"
+                            data-tooltip-direction="LEFT"
+                        >
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
                     {{/if}}
                 </div>
+            </header>
+
+            {{#if canViewEffectDetails}}
+                {{#if effect.descriptionHTML}}
+                    <div class="effect-description">{{{effect.descriptionHTML}}}</div>
+                {{else if effect.parentDescriptionHTML}}
+                    <h2 class="effect-description-header">
+                        {{localize "EffectsPanel.FromParent" parent=effect.parentName}}
+                    </h2>
+                    <div class="effect-description">{{{effect.parentDescriptionHTML}}}</div>
+                {{/if}}
+
+                {{#if effect.tags}}
+                    {{{crucibleTags effect.tags additionalClasses="effect-tags"}}}
+                {{/if}}
             {{/if}}
         </div>
         <div
-            class="effect-icon-container {{type}} {{#if disabled}}effect-disabled{{/if}} {{#if effect.isHidden}}effect-hidden{{/if}}"
+            class="effect-icon-container {{effect.section}} {{#if effect.disabled}}effect-disabled{{/if}} {{#if effect.isHidden}}effect-hidden{{/if}}"
             style="height: {{iconSize}}px; width: {{iconSize}}px;"
+            data-crucible-tooltip="activeEffect"
+            data-uuid="{{effect.uuid}}"
         >
             <div class="icon"
-                 style="background-color: {{effect.tint.css}}; background-image: url('{{effect.img}}'); mask-image: url('{{effect.img}}'); -webkit-mask-image: url('{{effect.img}}'); height: {{iconSize}}px; width: {{iconSize}}px;">
+                 style="background-color: {{effect.tint}}; background-image: url('{{effect.img}}'); mask-image: url('{{effect.img}}'); -webkit-mask-image: url('{{effect.img}}'); height: {{iconSize}}px; width: {{iconSize}}px;">
             </div>
             {{#if isManageMode}}
                 <i class="visibility-badge fas {{#if effect.isHidden}}fa-eye-slash{{else}}fa-eye{{/if}}" style="font-size: {{badgeSize}}px;"></i>
             {{/if}}
             {{#if showDurationOverlays}}
-                {{#if effect.duration.expired}}
-                    <i class="expired badge fas fa-clock" style="font-size: {{badgeSize}}px;"></i>
+                {{#if effect.disabled}}
+                    <i class="badge fas fa-toggle-off" style="font-size: {{badgeSize}}px;"></i>
+                {{else if effect.suppressed}}
+                    <i class="badge fas fa-exclamation-triangle suppressed" style="font-size: {{badgeSize}}px;"></i>
+                {{else if effect.expired}}
+                    <i class="badge fas fa-clock expired" style="font-size: {{badgeSize}}px;"></i>
                 {{else if effect.isTemporary}}
                     <i class="badge fas fa-clock" style="font-size: {{badgeSize}}px;"></i>
                 {{else}}
-                    <i class="unlimited badge fas fa-infinity" style="font-size: {{badgeSize}}px;"></i>
+                    <i class="badge fas fa-infinity unlimited" style="font-size: {{badgeSize}}px;"></i>
                 {{/if}}
             {{/if}}
         </div>
     </div>
 {{/inline}}
 
-<section id="effects-panel" class="effect-panel">
+<section class="crucible effect-panel">
     {{#if canViewEffectsPanel}}
         <div class="effects-panel-container">
             {{!-- Manage Display Toggle --}}
@@ -65,70 +89,24 @@
                 </button>
             {{/if}}
 
-            {{!-- Temporary Effects --}}
-            {{#each temporaryEffects as |effect|}}
-                {{> effect-item
-                    effect=effect
-                    canViewEffectDetails=@root.canViewEffectDetails
-                    showDurationOverlays=@root.showDurationOverlays
-                    iconSize=@root.iconSize
-                    itemSize=@root.itemSize
-                    badgeSize=@root.badgeSize
-                    isManageMode=@root.isManageMode
-                    type="temporary"
-                }}
-            {{/each}}
+            {{#each effectSections as |section|}}
+                {{#if section.showDivider}}
+                    <hr style="width: {{@root.iconSize}}px;" />
+                {{/if}}
 
-            {{#if (and temporaryEffects.length passiveEffects.length)}}
-                <hr style="width: {{iconSize}}px;" />
-            {{/if}}
+                <h3 class="section-header">{{section.label}}</h3>
 
-            {{!-- Passive Effects --}}
-            {{#each passiveEffects as |effect|}}
-                {{> effect-item
-                    effect=effect
-                    canViewEffectDetails=@root.canViewEffectDetails
-                    showDurationOverlays=@root.showDurationOverlays
-                    iconSize=@root.iconSize
-                    itemSize=@root.itemSize
-                    badgeSize=@root.badgeSize
-                    isManageMode=@root.isManageMode
-                    type="passive"
-                }}
-            {{/each}}
-
-            {{#if (and (or disabledTemporaryEffects.length disabledPassiveEffects.length) (or temporaryEffects.length passiveEffects.length))}}
-                <hr style="width: {{iconSize}}px;" />
-            {{/if}}
-
-            {{!-- Disabled Temporary Effects --}}
-            {{#each disabledTemporaryEffects as |effect|}}
-                {{> effect-item
-                    effect=effect
-                    canViewEffectDetails=@root.canViewEffectDetails
-                    showDurationOverlays=@root.showDurationOverlays
-                    iconSize=@root.iconSize
-                    itemSize=@root.itemSize
-                    badgeSize=@root.badgeSize
-                    isManageMode=@root.isManageMode
-                    type="temporary"
-                    disabled=true
-                }}
-            {{/each}}
-
-            {{!-- Disabled Passive Effects --}}
-            {{#each disabledPassiveEffects as |effect|}}
-                {{> effect-item
-                    effect=effect
-                    canViewEffectDetails=@root.canViewEffectDetails
-                    showDurationOverlays=@root.showDurationOverlays
-                    iconSize=@root.iconSize
-                    itemSize=@root.itemSize
-                    badgeSize=@root.badgeSize
-                    isManageMode=@root.isManageMode
-                    type="passive"
-                    disabled=true
-                }}
+                {{#each section.effects as |effect|}}
+                    {{> effect-item
+                        effect=effect
+                        canViewEffectDetails=@root.canViewEffectDetails
+                        showDurationOverlays=@root.showDurationOverlays
+                        iconSize=@root.iconSize
+                        itemSize=@root.itemSize
+                        badgeSize=@root.badgeSize
+                        isManageMode=@root.isManageMode
+                    }}
+                {{/each}}
             {{/each}}
         </div>
     {{/if}}

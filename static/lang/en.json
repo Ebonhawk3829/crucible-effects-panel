@@ -12,8 +12,11 @@
         "SettingShowDisabledEffects": "Show Disabled Effects",
         "SettingShowDisabledEffectsHint": "If enabled, disabled effects will be shown in the panel with a grey tint.",
 
-        "SettingShowPassiveEffects": "Show Passive Effects",
-        "SettingShowPassiveEffectsHint": "If enabled, passive effects will be shown in the panel. Passive effects with Show Icon set to Always are shown either way.",
+        "SettingShowPersistentEffects": "Show Persistent Effects",
+        "SettingShowPersistentEffectsHint": "If enabled, persistent effects will be shown in the panel. Persistent effects with Show Icon set to Always are shown either way.",
+
+        "SettingShowSuppressedEffects": "Show Suppressed Effects",
+        "SettingShowSuppressedEffectsHint": "If enabled, suppressed effects such as effects awaiting maintenance will be shown in the panel.",
 
         "SettingShowDurationOverlays": "Show Duration Overlays",
         "SettingShowDurationOverlaysHint": "If enabled, an overlay icon will be shown over each effect to indicate its duration.",
@@ -26,13 +29,13 @@
         "SettingIconSize": "Icon Size",
         "SettingIconSizeHint": "This defines the size of the icons in the effects panel.",
 
-        "SettingPassiveEffectsRightClickBehavior": "Passive Effects Right-Click Behavior",
-        "SettingPassiveEffectsRightClickBehaviorHint": "This defines the behavior when right-clicking a passive effect.",
+        "SettingPersistentEffectsRightClickBehavior": "Persistent Effects Right-Click Behavior",
+        "SettingPersistentEffectsRightClickBehaviorHint": "This defines the behavior when right-clicking a persistent effect.",
         "SettingTemporaryEffectsRightClickBehavior": "Temporary Effects Right-Click Behavior",
         "SettingTemporaryEffectsRightClickBehaviorHint": "This defines the behavior when right-clicking a temporary effect.",
 
-        "SettingPassiveEffectsShiftRightClickBehavior": "Passive Effects Shift Right-Click Behavior",
-        "SettingPassiveEffectsShiftRightClickBehaviorHint": "This defines the behavior when shift right-clicking (or alt right-clicking in Firefox) a passive effect.",
+        "SettingPersistentEffectsShiftRightClickBehavior": "Persistent Effects Shift Right-Click Behavior",
+        "SettingPersistentEffectsShiftRightClickBehaviorHint": "This defines the behavior when shift right-clicking (or alt right-clicking in Firefox) a persistent effect.",
         "SettingTemporaryEffectsShiftRightClickBehavior": "Temporary Effects Shift Right-Click Behavior",
         "SettingTemporaryEffectsShiftRightClickBehaviorHint": "This defines the behavior when shift right-clicking (or alt right-clicking in Firefox) a temporary effect.",
 
@@ -53,7 +56,13 @@
         "Overlay": "Overlay",
         "Disabled": "Disabled",
         "Temporary": "Temporary",
-        "Passive": "Passive",
+        "Persistent": "Persistent",
+        "Suppressed": "Suppressed",
+
+        "SectionTemporary": "Temporary",
+        "SectionPersistent": "Persistent",
+        "SectionSuppressed": "Suppressed",
+        "SectionDisabled": "Disabled",
 
         "Unlimited": "Unlimited",
         "Expired": "Expired",
@@ -78,6 +87,10 @@
         "Delete": "Delete",
         "Enable": "Enable",
         "Disable": "Disable",
+        "Maintain": "Maintain",
+        "MaintainCost": "Maintain ({cost})",
+        "RemoveEffect": "Remove Effect",
+        "RemoveEffectContent": "Remove {effect} from this actor?",
 
         "EndOfTheRound": "End Of The Round",
         "TurnEnd": "Turn End",

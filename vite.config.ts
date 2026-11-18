@@ -4,7 +4,7 @@ import fs from "fs";
 import path from "path";
 import { viteStaticCopy } from "vite-plugin-static-copy";
 
-const MODULE_ID = "dfreds-effects-panel";
+const MODULE_ID = "crucible-effects-panel";
 
 const config = Vite.defineConfig(({ command, mode }): Vite.UserConfig => {
     const buildMode = mode === "production" ? "production" : mode === "stage" ? "stage" : "development";

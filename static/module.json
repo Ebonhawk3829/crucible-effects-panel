@@ -1,21 +1,30 @@
 {
-    "id": "dfreds-effects-panel",
-    "title": "DFreds Effects Panel",
-    "description": "A FoundryVTT module that adds a panel of active effects for the selected tokens.",
-    "version": "1.0.0",
+    "id": "crucible-effects-panel",
+    "title": "Crucible Effects Panel",
+    "description": "A Crucible-specific panel of active effects for the selected token, built around Crucible's effect sections, suppression, maintenance, and condition rules.",
+    "version": "0.1.0",
     "compatibility": {
         "minimum": 14,
-        "verified": 14,
+        "verified": "14.370",
         "maximum": 14
     },
-    "esmodules": ["dfreds-effects-panel.mjs"],
+    "esmodules": ["crucible-effects-panel.mjs"],
     "scripts": [],
-    "styles": ["styles/dfreds-effects-panel.css"],
+    "styles": ["styles/crucible-effects-panel.css"],
     "packs": [],
     "packFolders": [],
     "persistentStorage": false,
     "relationships": {
-        "systems": [],
+        "systems": [
+            {
+                "id": "crucible",
+                "type": "system",
+                "compatibility": {
+                    "minimum": "0.11.3",
+                    "verified": "0.11.3"
+                }
+            }
+        ],
         "requires": []
     },
     "languages": [
@@ -47,19 +56,22 @@
     ],
     "authors": [
         {
+            "name": "Ebonhawk3829",
+            "url": "https://github.com/Ebonhawk3829"
+        },
+        {
             "name": "DFreds",
-            "url": "https://github.com/DFreds",
-            "discord": "DFreds"
+            "url": "https://github.com/DFreds"
         }
     ],
     "socket": false,
-    "url": "https://github.com/DFreds/dfreds-effects-panel",
-    "manifest": "https://github.com/DFreds/dfreds-effects-panel/releases/latest/download/module.json",
-    "download": "https://github.com/DFreds/dfreds-effects-panel/releases/download/v1.0.0/dfreds-effects-panel.zip",
-    "license": "https://github.com/DFreds/dfreds-effects-panel/blob/main/LICENSE",
-    "readme": "https://github.com/DFreds/dfreds-effects-panel/blob/main/README.md",
-    "bugs": "https://github.com/DFreds/dfreds-effects-panel/issues",
-    "changelog": "https://github.com/DFreds/dfreds-effects-panel/releases",
+    "url": "https://github.com/Ebonhawk3829/crucible-effects-panel",
+    "manifest": "https://github.com/Ebonhawk3829/crucible-effects-panel/releases/latest/download/module.json",
+    "download": "https://github.com/Ebonhawk3829/crucible-effects-panel/releases/download/0.1.0/module.zip",
+    "license": "https://github.com/Ebonhawk3829/crucible-effects-panel/blob/main/LICENSE",
+    "readme": "https://github.com/Ebonhawk3829/crucible-effects-panel/blob/main/README.md",
+    "bugs": "https://github.com/Ebonhawk3829/crucible-effects-panel/issues",
+    "changelog": "https://github.com/Ebonhawk3829/crucible-effects-panel/releases",
     "library": false,
     "media": []
 }

@@ -10,9 +10,10 @@ icons/\!dox/
 dist/
 foundryconfig.json
 node_modules/
+/module.zip
 
 # Dummy files for vite dev server
 /index.html
-/styles/dfreds-effects-panel.css
-/dfreds-effects-panel.mjs
+/styles/crucible-effects-panel.css
+/crucible-effects-panel.mjs
 /vendor.mjs

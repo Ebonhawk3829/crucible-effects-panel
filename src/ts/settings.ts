@@ -3,16 +3,17 @@ import { getEffectsPanel } from "./utils/gets.ts";
 
 class Settings {
     // Settings keys
-    #PASSIVE_EFFECTS_RIGHT_CLICK_BEHAVIOR = "passiveEffectsRightClickBehavior";
+    #PERSISTENT_EFFECTS_RIGHT_CLICK_BEHAVIOR = "persistentEffectsRightClickBehavior";
     #TEMPORARY_EFFECTS_RIGHT_CLICK_BEHAVIOR = "temporaryEffectsRightClickBehavior";
-    #PASSIVE_EFFECTS_SHIFT_RIGHT_CLICK_BEHAVIOR = "passiveEffectsShiftRightClickBehavior";
+    #PERSISTENT_EFFECTS_SHIFT_RIGHT_CLICK_BEHAVIOR = "persistentEffectsShiftRightClickBehavior";
     #TEMPORARY_EFFECTS_SHIFT_RIGHT_CLICK_BEHAVIOR = "temporaryEffectsShiftRightClickBehavior";
 
     #ALLOW_RIGHT_CLICKING_ITEM_EFFECTS = "allowRightClickingItemEffects";
 
     #ICON_SIZE = "iconSize";
     #SHOW_DISABLED_EFFECTS = "showDisabledEffects";
-    #SHOW_PASSIVE_EFFECTS = "showPassiveEffects";
+    #SHOW_PERSISTENT_EFFECTS = "showPersistentEffects";
+    #SHOW_SUPPRESSED_EFFECTS = "showSuppressedEffects";
     #SHOW_DURATION_OVERLAYS = "showDurationOverlays";
 
     #ALLOW_RIGHT_CLICK = "allowRightClick";
@@ -42,12 +43,22 @@ class Settings {
             onChange: () => getEffectsPanel()?.refresh(),
         });
 
-        game.settings.register(MODULE_ID, this.#SHOW_PASSIVE_EFFECTS, {
-            name: "EffectsPanel.SettingShowPassiveEffects",
-            hint: "EffectsPanel.SettingShowPassiveEffectsHint",
+        game.settings.register(MODULE_ID, this.#SHOW_PERSISTENT_EFFECTS, {
+            name: "EffectsPanel.SettingShowPersistentEffects",
+            hint: "EffectsPanel.SettingShowPersistentEffectsHint",
             scope: "client",
             config: true,
-            default: false,
+            default: true,
+            type: Boolean,
+            onChange: () => getEffectsPanel()?.refresh(),
+        });
+
+        game.settings.register(MODULE_ID, this.#SHOW_SUPPRESSED_EFFECTS, {
+            name: "EffectsPanel.SettingShowSuppressedEffects",
+            hint: "EffectsPanel.SettingShowSuppressedEffectsHint",
+            scope: "client",
+            config: true,
+            default: true,
             type: Boolean,
             onChange: () => getEffectsPanel()?.refresh(),
         });
@@ -85,12 +96,12 @@ class Settings {
             onChange: () => getEffectsPanel()?.refresh(),
         });
 
-        game.settings.register(MODULE_ID, this.#PASSIVE_EFFECTS_RIGHT_CLICK_BEHAVIOR, {
-            name: "EffectsPanel.SettingPassiveEffectsRightClickBehavior",
-            hint: "EffectsPanel.SettingPassiveEffectsRightClickBehaviorHint",
+        game.settings.register(MODULE_ID, this.#PERSISTENT_EFFECTS_RIGHT_CLICK_BEHAVIOR, {
+            name: "EffectsPanel.SettingPersistentEffectsRightClickBehavior",
+            hint: "EffectsPanel.SettingPersistentEffectsRightClickBehaviorHint",
             scope: "client",
             config: true,
-            default: RIGHT_CLICK_BEHAVIOR.DISABLE,
+            default: RIGHT_CLICK_BEHAVIOR.DIALOG,
             choices: rightClickBehaviors,
             type: String,
             onChange: () => getEffectsPanel()?.refresh(),
@@ -107,12 +118,12 @@ class Settings {
             onChange: () => getEffectsPanel()?.refresh(),
         });
 
-        game.settings.register(MODULE_ID, this.#PASSIVE_EFFECTS_SHIFT_RIGHT_CLICK_BEHAVIOR, {
-            name: "EffectsPanel.SettingPassiveEffectsShiftRightClickBehavior",
-            hint: "EffectsPanel.SettingPassiveEffectsShiftRightClickBehaviorHint",
+        game.settings.register(MODULE_ID, this.#PERSISTENT_EFFECTS_SHIFT_RIGHT_CLICK_BEHAVIOR, {
+            name: "EffectsPanel.SettingPersistentEffectsShiftRightClickBehavior",
+            hint: "EffectsPanel.SettingPersistentEffectsShiftRightClickBehaviorHint",
             scope: "client",
             config: true,
-            default: RIGHT_CLICK_BEHAVIOR.DISABLE,
+            default: RIGHT_CLICK_BEHAVIOR.DELETE,
             choices: rightClickBehaviors,
             type: String,
             onChange: () => getEffectsPanel()?.refresh(),
@@ -134,7 +145,7 @@ class Settings {
             hint: "EffectsPanel.SettingAllowRightClickHint",
             scope: "world",
             config: true,
-            default: CONST.USER_ROLES.PLAYER,
+            default: String(CONST.USER_ROLES.GAMEMASTER),
             choices: userRoles,
             type: String,
             onChange: () => getEffectsPanel()?.refresh(),
@@ -145,7 +156,7 @@ class Settings {
             hint: "EffectsPanel.SettingViewPermissionHint",
             scope: "world",
             config: true,
-            default: CONST.USER_ROLES.PLAYER,
+            default: String(CONST.USER_ROLES.PLAYER),
             choices: userRoles,
             type: String,
             onChange: () => getEffectsPanel()?.refresh(),
@@ -156,7 +167,7 @@ class Settings {
             hint: "EffectsPanel.SettingViewDetailsPermissionHint",
             scope: "world",
             config: true,
-            default: CONST.USER_ROLES.PLAYER,
+            default: String(CONST.USER_ROLES.PLAYER),
             choices: userRoles,
             type: String,
             onChange: () => getEffectsPanel()?.refresh(),
@@ -173,12 +184,12 @@ class Settings {
     }
 
     /**
-     * Returns the game setting for the passive right-click behavior
+     * Returns the game setting for the persistent right-click behavior
      *
      * @returns the string representing the behavior
      */
-    get passiveEffectsRightClickBehavior(): string {
-        return game.settings.get(MODULE_ID, this.#PASSIVE_EFFECTS_RIGHT_CLICK_BEHAVIOR) as unknown as string;
+    get persistentEffectsRightClickBehavior(): string {
+        return game.settings.get(MODULE_ID, this.#PERSISTENT_EFFECTS_RIGHT_CLICK_BEHAVIOR) as unknown as string;
     }
 
     /**
@@ -191,12 +202,12 @@ class Settings {
     }
 
     /**
-     * Returns the game setting for the passive shift right-click behavior
+     * Returns the game setting for the persistent shift right-click behavior
      *
      * @returns the string representing the behavior
      */
-    get passiveEffectsShiftRightClickBehavior(): string {
-        return game.settings.get(MODULE_ID, this.#PASSIVE_EFFECTS_SHIFT_RIGHT_CLICK_BEHAVIOR) as unknown as string;
+    get persistentEffectsShiftRightClickBehavior(): string {
+        return game.settings.get(MODULE_ID, this.#PERSISTENT_EFFECTS_SHIFT_RIGHT_CLICK_BEHAVIOR) as unknown as string;
     }
 
     /**
@@ -218,12 +229,21 @@ class Settings {
     }
 
     /**
-     * Returns the game setting for showing passive effects
+     * Returns the game setting for showing persistent effects
      *
-     * @returns true if passive effects should be shown
+     * @returns true if persistent effects should be shown
      */
-    get showPassiveEffects(): boolean {
-        return game.settings.get(MODULE_ID, this.#SHOW_PASSIVE_EFFECTS) as unknown as boolean;
+    get showPersistentEffects(): boolean {
+        return game.settings.get(MODULE_ID, this.#SHOW_PERSISTENT_EFFECTS) as unknown as boolean;
+    }
+
+    /**
+     * Returns the game setting for showing suppressed effects
+     *
+     * @returns true if suppressed effects should be shown
+     */
+    get showSuppressedEffects(): boolean {
+        return game.settings.get(MODULE_ID, this.#SHOW_SUPPRESSED_EFFECTS) as unknown as boolean;
     }
 
     /**
@@ -250,7 +270,7 @@ class Settings {
      * @returns a number representing the chosen role
      */
     get allowRightClick(): number {
-        return parseInt(game.settings.get(MODULE_ID, this.#ALLOW_RIGHT_CLICK) as unknown as string);
+        return parseInt(game.settings.get(MODULE_ID, this.#ALLOW_RIGHT_CLICK) as unknown as string, 10);
     }
 
     /**
@@ -259,7 +279,7 @@ class Settings {
      * @returns a number representing the chosen role
      */
     get viewPermission(): number {
-        return parseInt(game.settings.get(MODULE_ID, this.#VIEW_PERMISSION) as unknown as string);
+        return parseInt(game.settings.get(MODULE_ID, this.#VIEW_PERMISSION) as unknown as string, 10);
     }
 
     /**
@@ -268,7 +288,7 @@ class Settings {
      * @returns a number representing the chosen role
      */
     get viewDetailsPermission(): number {
-        return parseInt(game.settings.get(MODULE_ID, this.#VIEW_DETAILS_PERMISSION) as unknown as string);
+        return parseInt(game.settings.get(MODULE_ID, this.#VIEW_DETAILS_PERMISSION) as unknown as string, 10);
     }
 }
 

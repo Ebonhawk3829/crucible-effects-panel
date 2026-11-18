@@ -15,8 +15,7 @@ jobs:
         uses: SethCohen/github-releases-to-discord@v1.16.2
         with:
           webhook_url: ${{ secrets.DISCORD_WEBHOOK_URL }}
-          username: "DFreds Effects Panel - Release"
-          content: "<@&1200173776898371635> <@&1200173340325838894>"
+          username: "Crucible Effects Panel - Release"
           footer_timestamp: true
 
       - name: Publish Module to FoundryVTT Website

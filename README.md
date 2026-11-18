@@ -1,53 +1,55 @@
-<div align="center">
-  <img src="https://i.imgur.com/gOZy3Jf.png" width="200" height="200"/>
-</div>
-<h1 align="center">DFreds Effects Panel</h1>
+# Crucible Effects Panel
 
-<h4 align="center">
-  <a href="https://foundryvtt.com/packages/dfreds-effects-panel">Install</a>
-  ·
-  <a href="https://discord.gg/Wq8AEV9bWb">Discord</a>
-  ·
-  <a href="https://dfreds-modules.com">Other Modules</a>
-</h4>
+A Crucible-specific panel of active effects for the selected token.
 
-<p align="center">
-    <a href="https://github.com/DFreds/dfreds-effects-panel/pulse"><img src="https://img.shields.io/github/last-commit/DFreds/dfreds-effects-panel?style=for-the-badge&logo=github&color=7dc4e4&logoColor=D9E0EE&labelColor=302D41"/></a>
-    <a href="https://github.com/DFreds/dfreds-effects-panel/releases/latest"><img src="https://img.shields.io/github/v/release/DFreds/dfreds-effects-panel?style=for-the-badge&logo=gitbook&color=8bd5ca&logoColor=D9E0EE&labelColor=302D41"/></a>
-    <a href="https://github.com/DFreds/dfreds-effects-panel/stargazers"><img src="https://img.shields.io/github/stars/DFreds/dfreds-effects-panel?style=for-the-badge&logo=apachespark&color=eed49f&logoColor=D9E0EE&labelColor=302D41"/></a>
-    <br/>
-    <br/>
-    <img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgithub.com%2FDFreds%2Fdfreds-effects-panel%2Freleases%2Flatest%2Fdownload%2Fmodule.json&query=%24.compatibility.verified&style=for-the-badge&logo=foundryvirtualtabletop&label=Foundry%20Version&color=%23fe6a1f"/>
-    <a href="https://forge-vtt.com/bazaar#package=dfreds-effects-panel"><img src="https://img.shields.io/badge/dynamic/json?label=Forge%20Installs&query=package.installs&suffix=%25&url=https://forge-vtt.com/api/bazaar/package/dfreds-effects-panel&colorB=68a74f&style=for-the-badge&logo=condaforge"/></a>
-    <br/>
-    <img src="https://img.shields.io/github/downloads/DFreds/dfreds-effects-panel/latest/dfreds-effects-panel.zip?color=2b82fc&label=LATEST%20DOWNLOADS&style=for-the-badge">
-    <img src="https://img.shields.io/github/downloads/DFreds/dfreds-effects-panel/total?color=2b82fc&label=TOTAL%20DOWNLOADS&style=for-the-badge">
-    <br/>
-    <br/>
-    <a href="https://www.patreon.com/dfreds"><img src="https://img.shields.io/badge/-Patreon-%23f96854?style=for-the-badge&logo=patreon"/></a>
-    <a href="https://www.buymeacoffee.com/dfreds"><img src="https://img.shields.io/badge/-Buy%20Me%20A%20Coffee-%23ff813f?style=for-the-badge&logo=buymeacoffee"/></a>
-    <br/>
-    <br/>
-    <a href="https://discord.gg/Wq8AEV9bWb"><img src="https://img.shields.io/discord/1200171647022403664?style=for-the-badge&logo=discord&label=Discord&labelColor=%231c1e1f&color=%235865f2&link=https%3A%2F%2Fdiscord.gg%2FWq8AEV9bWb"/></a>
-</p>
+This is a rebase and refactor of [DFreds Effects Panel](https://github.com/DFreds/dfreds-effects-panel), rebuilt around Crucible's own active effect model: effect sections, suppression reasons, maintenance, condition rules, and Crucible's effect tags.
 
-<p align="center">
-    <b>DFreds Effects Panel</b> is a FoundryVTT module that adds a panel of active effects for the selected token.
-</p>
+## Current behavior
 
-## Features
+- Effects are grouped with Crucible's own sections: temporary, persistent, suppressed, and disabled.
+- Suppressed effects are shown instead of hidden, including effects awaiting maintenance, effects suppressed by incapacitation, and effects whose source is inactive.
+- Maintained effects expose Crucible's **Maintain** action while upkeep can be paid.
+- Duration, status, damage-over-time, property, difficulty, and suppression tags come from Crucible's document and system tags.
+- Hovering an effect icon shows Crucible's native effect card, including embedded condition rules.
+- Clicking an effect icon pins the enriched description and tags in the panel.
+- Right-clicking an effect uses the configured delete/disable behavior.
+- Actor owners can remove an effect from the pinned detail view; item and affix effects stay protected unless explicitly allowed.
+- Panel actions default to GM permission, while effect details default to player visibility.
+- Persistent, suppressed, and disabled effects are shown by default.
+- The panel uses Crucible's fonts, frame colors, tag rendering, and effect tooltips.
 
-- View all effects (active, disabled, and passive) on your selected token in a convenient panel
-- Click an effect to see its name, description, and remaining duration, and click again to dismiss it
-- Double-click any effect to quickly access its configuration
-- Customize right-click behavior to enable, disable, or delete effects with a single click
-- Configure visibility settings for different effect types and adjust panel behavior to match your preferences
-- Effects with Show Icon set to Always are shown in the panel even when passive effects are hidden
-- Pick individual effects to always show or always hide, so you can surface a couple of important passives without turning on every passive. These choices are per player, override the visibility settings, and are managed from the toggle at the top of the panel
-- Use `{{token.<path>}}` in an effect or item description to show a value from the token, such as `{{token.name}}`
+## Controls
 
-![Effects Panel](https://www.dfreds-modules.com/assets/images/effects-panel-6fb9a8eceda4102afdd74eccf1f887d3.png)
+- **Click**: pin or unpin the effect details.
+- **Hover**: show the native Crucible effect card.
+- **Right-click**: run the configured behavior, or open the delete/disable dialog.
+- **Shift/Alt + right-click**: run the configured alternate behavior.
+- **Double-click**: open the active effect configuration sheet.
+- **Manage button**: choose which effects always show or hide in the panel.
 
-## Getting Started
+## Install
 
-### See the [documentation](https://www.dfreds-modules.com/free-modules/effects-panel) page for details.
+Manifest URL:
+
+```text
+https://github.com/Ebonhawk3829/crucible-effects-panel/releases/latest/download/module.json
+```
+
+Requires Foundry VTT 14 and the Crucible system 0.11.3 or later.
+
+## Development
+
+```bash
+npm install
+npm run build
+```
+
+Other scripts: `npm run watch`, `npm run hot`, `npm run lint`, and `npm run link`.
+
+## Attribution
+
+Based on [DFreds Effects Panel](https://github.com/DFreds/dfreds-effects-panel) by Derek Fredrickson (DFreds), used under the MIT license. This fork is not affiliated with DFreds or Foundry Gaming LLC.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

@@ -3,7 +3,7 @@ name: Bug report
 about: Create a report to help us improve
 title: ''
 labels: bug
-assignees: DFreds
+assignees: Ebonhawk3829
 
 ---
 
@@ -16,8 +16,8 @@ A clear and concise description of what the bug is.
 - Screenshots and demonstrating the problem if applicable.
 - Any errors in the console; access it by pressing F12
 - Whether you ran [Find the Culprit](https://foundryvtt.com/packages/find-the-culprit/) and if it was caused by an interaction with another module
-- Foundry version (i.e. 11.315)
-- System and version (i.e. D&D 5e 2.4.1)
+- Foundry version (i.e. 14.370)
+- System and version (i.e. Crucible 0.11.3)
 - Module version (include all modules involved)
 - Browser and hosting service
 
