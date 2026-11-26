@@ -1,6 +1,6 @@
 {
     "name": "crucible-effects-panel",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "A Crucible-specific panel of active effects for the selected token.",
     "private": true,
     "type": "module",
@@ -32,7 +32,7 @@
     "homepage": "https://github.com/Ebonhawk3829/crucible-effects-panel#readme",
     "license": "MIT",
     "engines": {
-        "node": ">=24.14.1"
+        "node": ">=24.22.3"
     },
     "devDependencies": {
         "@dfreds/foundry-types": "^14.370.0",

@@ -2,10 +2,10 @@
     "id": "crucible-effects-panel",
     "title": "Crucible Effects Panel",
     "description": "A Crucible-specific panel of active effects for the selected token, built around Crucible's effect sections, suppression, maintenance, and condition rules.",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "compatibility": {
         "minimum": 14,
-        "verified": "14.370",
+        "verified": "14.371",
         "maximum": 14
     },
     "esmodules": ["crucible-effects-panel.mjs"],
@@ -67,7 +67,7 @@
     "socket": false,
     "url": "https://github.com/Ebonhawk3829/crucible-effects-panel",
     "manifest": "https://github.com/Ebonhawk3829/crucible-effects-panel/releases/latest/download/module.json",
-    "download": "https://github.com/Ebonhawk3829/crucible-effects-panel/releases/download/0.1.0/module.zip",
+    "download": "https://github.com/Ebonhawk3829/crucible-effects-panel/releases/download/0.1.1/module.zip",
     "license": "https://github.com/Ebonhawk3829/crucible-effects-panel/blob/main/LICENSE",
     "readme": "https://github.com/Ebonhawk3829/crucible-effects-panel/blob/main/README.md",
     "bugs": "https://github.com/Ebonhawk3829/crucible-effects-panel/issues",
