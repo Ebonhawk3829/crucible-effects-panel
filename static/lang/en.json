@@ -51,37 +51,12 @@
         "ResetEffectDisplayOverridesContent": "Reset every effect you have chosen to always show or always hide? The panel will go back to using only the module settings.",
 
         "FromParent": "From {parent}",
-        "FromParentItem": "From Parent Item",
-
-        "Overlay": "Overlay",
-        "Disabled": "Disabled",
-        "Temporary": "Temporary",
-        "Persistent": "Persistent",
-        "Suppressed": "Suppressed",
-
         "SectionTemporary": "Temporary",
         "SectionPersistent": "Persistent",
         "SectionSuppressed": "Suppressed",
         "SectionDisabled": "Disabled",
 
         "Unlimited": "Unlimited",
-        "Expired": "Expired",
-
-        "OneYear": "1 year",
-        "OneWeek": "1 week",
-        "OneRound": "1 round",
-        "OneTurn": "1 turn",
-        "OneSecond": "1 second",
-
-        "ManyYears": "{years} years",
-        "ManyWeeks": "{weeks} weeks",
-        "ManyDays": "{days} days",
-        "ManyHours": "{hours} hours",
-        "ManyMinutes": "{minutes} minutes",
-        "ManyTurns": "{turns} turns",
-        "ManyRounds": "{rounds} rounds",
-        "ManySeconds": "{seconds} seconds",
-
         "DeleteOrDisableEffect": "Delete or Disable Effect",
         "DeleteOrDisableEffectContent": "Delete or disable {effect}?",
         "Delete": "Delete",
@@ -90,15 +65,6 @@
         "Maintain": "Maintain",
         "MaintainCost": "Maintain ({cost})",
         "RemoveEffect": "Remove Effect",
-        "RemoveEffectContent": "Remove {effect} from this actor?",
-
-        "EndOfTheRound": "End Of The Round",
-        "TurnEnd": "Turn End",
-        "TurnStart": "Turn Start",
-        "NextAttackRoll" : "Next Attack Roll",
-        "NextChallengeRoll" : "Next Challenge Roll",
-        "NextD20Roll": "Next D20 Roll",
-        "NextDamageRoll": "Next Damage Roll",
-        "RestComplete": "Rest Complete"
+        "RemoveEffectContent": "Remove {effect} from this actor?"
     }
 }

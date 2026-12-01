@@ -12,9 +12,6 @@
         "SettingShowDisabledEffects": "Mostra Effetti Disattivati",
         "SettingShowDisabledEffectsHint": "Se abilitati, gli effetti disabilitati verranno visualizzati nel pannello con una sfumatura grigia.",
 
-        "SettingShowPassiveEffects": "Mostra Effetti Passivi",
-        "SettingShowPassiveEffectsHint": "Se abilitato, gli effetti passivi verranno visualizzati nel pannello. Gli effetti passivi con Mostra icona impostato su Sempre vengono visualizzati comunque.",
-
         "SettingShowDurationOverlays": "Mostra Overlays Durata",
         "SettingShowDurationOverlaysHint": "Se abilitato, verrà mostrata un'icona sovrapposta su ciascun effetto per indicarne la durata.",
 
@@ -26,13 +23,9 @@
         "SettingIconSize": "Dimensione icona",
         "SettingIconSizeHint": "Definisce la dimensione delle icone nel pannello degli effetti.",
 
-        "SettingPassiveEffectsRightClickBehavior": "Effetti passivi Comportamento del tasto destro",
-        "SettingPassiveEffectsRightClickBehaviorHint": "Definisce il comportamento quando si fa clic con il pulsante destro del mouse su un effetto passivo.",
         "SettingTemporaryEffectsRightClickBehavior": "Effetti temporanei Comportamento del tasto destro",
         "SettingTemporaryEffectsRightClickBehaviorHint": "Definisce il comportamento quando si fa clic con il pulsante destro del mouse su un effetto temporaneo.",
 
-        "SettingPassiveEffectsShiftRightClickBehavior": "Effetti passivi Comportamento del tasto destro con Shift",
-        "SettingPassiveEffectsShiftRightClickBehaviorHint": "Definisce il comportamento quando si fa clic con il pulsante destro del mouse su un effetto passivo con la tecla Shift.",
         "SettingTemporaryEffectsShiftRightClickBehavior": "Effetti temporanei Comportamento del tasto destro con Shift",
         "SettingTemporaryEffectsShiftRightClickBehaviorHint": "Definisce il comportamento quando si fa clic con il pulsante destro del mouse su un effetto temporaneo con la tecla Shift.",
 
@@ -48,44 +41,13 @@
         "ResetEffectDisplayOverridesContent": "Ripristinare tutti gli effetti che hai scelto di mostrare o nascondere sempre? Il pannello tornerà a usare solo le impostazioni del modulo.",
 
         "FromParent": "Da {parent}",
-        "FromParentItem": "Da elemento padre",
-
-        "Overlay": "Overlay",
-        "Disabled": "Disabilitato",
-        "Temporary": "Temporaneo",
-        "Passive": "Passivo",
 
         "Unlimited": "Illimitato",
-        "Expired": "Esaurito",
-
-        "OneYear": "1 anno",
-        "OneWeek": "1 settimana",
-        "OneRound": "1 round",
-        "OneTurn": "1 turno",
-        "OneSecond": "1 secondo",
-
-        "ManyYears": "{years} anni",
-        "ManyWeeks": "{weeks} settimane",
-        "ManyDays": "{days} giorni",
-        "ManyHours": "{hours} ore",
-        "ManyMinutes": "{minutes} minuti",
-        "ManyTurns": "{turns} turni",
-        "ManyRounds": "{rounds} rounds",
-        "ManySeconds": "{seconds} secondi",
 
         "DeleteOrDisableEffect": "Cancella o Disattiva Effetto",
         "DeleteOrDisableEffectContent": "Cancella o Disattiva {effect}?",
         "Delete": "Cancella",
         "Enable": "Attiva",
-        "Disable": "Disattiva",
-
-        "EndOfTheRound": "Fine del Round",
-        "TurnEnd": "Fine Turno",
-        "TurnStart": "Inizio Turno",
-        "NextAttackRoll": "Prossimo Tiro Attacco",
-        "NextChallengeRoll": "Prossimo Tiro sfida",
-        "NextD20Roll": "Prossimo Tiro D20",
-        "NextDamageRoll": "Prossimo Tiro Danno",
-        "RestComplete": "Riposo Completato"
+        "Disable": "Disattiva"
     }
 }

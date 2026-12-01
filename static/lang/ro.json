@@ -12,9 +12,6 @@
         "SettingShowDisabledEffects": "Arată efectele dezactivate",
         "SettingShowDisabledEffectsHint": "Dacă este activ, efectele dezactivate vor fi arătate în panou cu o nuanță gri.",
 
-        "SettingShowPassiveEffects": "Arată Efectele Pasive",
-        "SettingShowPassiveEffectsHint": "Dacă este activ, efectele pasive vor fi arătate în panou. Efectele pasive cu Arată pictograma setat pe Întotdeauna sunt arătate oricum.",
-
         "SettingShowDurationOverlays": "Arată Iconiță Durată",
         "SettingShowDurationOverlaysHint": "Dacă este activ, o iconiță de durata va fi suprapusă peste fiecare efect pentru a-i indica durata.",
 
@@ -26,13 +23,9 @@
         "SettingIconSize": "Dimensiune Iconiță",
         "SettingIconSizeHint": "Determină dimensiunea iconițelor în panoul de efecte.",
 
-        "SettingPassiveEffectsRightClickBehavior": "Comportament Efecte Pasive Click-Dreapta",
-        "SettingPassiveEffectsRightClickBehaviorHint": "Determină comportamenul efectelor pasive când apeși click-dreapta pe ele.",
         "SettingTemporaryEffectsRightClickBehavior": "Comportament Efecte Temporare Click-Dreapta",
         "SettingTemporaryEffectsRightClickBehaviorHint": "Determină comportamenul efectelor temporare când apeși click-dreapta pe ele.",
 
-        "SettingPassiveEffectsShiftRightClickBehavior": "Comportament Efecte Pasive Click-Dreapta cu Shift",
-        "SettingPassiveEffectsShiftRightClickBehaviorHint": "Determină comportamenul efectelor pasive când apeși click-dreapta cu Shift pe ele.",
         "SettingTemporaryEffectsShiftRightClickBehavior": "Comportament Efecte Temporare Click-Dreapta cu Shift",
         "SettingTemporaryEffectsShiftRightClickBehaviorHint": "Determină comportamenul efectelor temporare când apeși click-dreapta cu Shift pe ele.",
 
@@ -48,44 +41,13 @@
         "ResetEffectDisplayOverridesContent": "Resetezi toate efectele pe care ai ales să le afișezi sau să le ascunzi mereu? Panoul va folosi din nou doar setările modulului.",
 
         "FromParent": "De {parent}",
-        "FromParentItem": "De element părinte",
-
-        "Overlay": "Suprapunere",
-        "Disabled": "Dezactivat",
-        "Temporary": "Temporar",
-        "Passive": "Pasiv",
 
         "Unlimited": "Nelimitat",
-        "Expired": "Expirat",
-
-        "OneYear": "1 an",
-        "OneWeek": "1 săptămână",
-        "OneRound": "1 rundă",
-        "OneTurn": "1 tură",
-        "OneSecond": "1 secundă",
-
-        "ManyYears": "{years} ani",
-        "ManyWeeks": "{weeks} săptămâni",
-        "ManyDays": "{days} zile",
-        "ManyHours": "{hours} ore",
-        "ManyMinutes": "{minutes} minute",
-        "ManyRounds": "{rounds} runde",
-        "ManyTurns": "{turns} ture",
-        "ManySeconds": "{seconds} secunde",
 
         "DeleteOrDisableEffect": "Șterge sau Dezactivează Efectul",
         "DeleteOrDisableEffectContent": "Șterge sau Dezactivează {effect}?",
         "Delete": "Șterge",
         "Enable": "Activează",
-        "Disable": "Dezactivează",
-
-        "EndOfTheRound": "Sfârșitul Rundei",
-        "TurnEnd": "Sfârșitul Turului",
-        "TurnStart": "Începutul Turului",
-        "NextAttackRoll": "Proximul Tiro de Ataque",
-        "NextChallengeRoll": "Proximul Tiro de Desafio",
-        "NextD20Roll": "Proximul Tiro D20",
-        "NextDamageRoll": "Proximul Tiro de Dărnat",
-        "RestComplete": "Rest Complet"
+        "Disable": "Dezactivează"
     }
 }
