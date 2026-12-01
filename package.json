@@ -1,6 +1,6 @@
 {
     "name": "crucible-effects-panel",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "description": "A Crucible-specific panel of active effects for the selected token.",
     "private": true,
     "type": "module",

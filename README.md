@@ -8,7 +8,7 @@ This is a rebase and refactor of [DFreds Effects Panel](https://github.com/DFred
 
 - Effects are grouped with Crucible's own sections: temporary, persistent, suppressed, and disabled.
 - Suppressed effects are shown instead of hidden, including effects awaiting maintenance, effects suppressed by incapacitation, and effects whose source is inactive.
-- Maintained effects expose Crucible's **Maintain** action while upkeep can be paid.
+- Maintained effects expose Crucible's **Maintain** action on the active combatant, except while the actor is incapacitated.
 - Duration, status, damage-over-time, property, difficulty, and suppression tags come from Crucible's document and system tags.
 - Hovering an effect icon shows Crucible's native effect card, including embedded condition rules.
 - Clicking an effect icon pins the enriched description and tags in the panel.
@@ -35,7 +35,7 @@ Manifest URL:
 https://github.com/Ebonhawk3829/crucible-effects-panel/releases/latest/download/module.json
 ```
 
-Requires Foundry VTT 14 and the Crucible system 0.11.3 or later.
+Requires Foundry VTT 14 and Crucible 0.11.3 or later. Compatibility is verified through Crucible 0.12.0.
 
 ## Development
 

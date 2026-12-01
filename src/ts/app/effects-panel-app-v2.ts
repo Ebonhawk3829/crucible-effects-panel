@@ -319,6 +319,7 @@ class EffectsPanelAppV2 extends HandlebarsApplicationMixin(ApplicationV2) {
         system: CrucibleEffectSystem | undefined,
     ): string | null {
         if (!actor || !system?.suppression?.maintenance) return null;
+        if ((actor as unknown as { isIncapacitated?: boolean }).isIncapacitated) return null;
 
         const maintainedEffects = (actor as unknown as { maintainedEffects?: PanelEffect[] }).maintainedEffects;
         if (!maintainedEffects?.includes(effect)) return null;
