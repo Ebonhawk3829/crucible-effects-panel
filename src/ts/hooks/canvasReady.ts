@@ -8,7 +8,7 @@ const CanvasReady: Listener = {
             const module = game.modules.get(MODULE_ID) as EffectsPanelModule;
             module.effectsPanel ??= new EffectsPanelAppV2();
 
-            module.effectsPanel.resetCurrentShownEffectInfoId();
+            module.effectsPanel.clearPinnedEffect();
             module.effectsPanel.exitManageMode();
 
             module.effectsPanel.render(true);

@@ -1,6 +1,6 @@
 {{!-- Helper partial for effect items --}}
 {{#*inline "effect-item"}}
-    <div class="effect-item" data-effect-id="{{effect.id}}" style="height: {{itemSize}}px;">
+    <div class="effect-item" data-effect-uuid="{{effect.uuid}}" style="height: {{itemSize}}px;">
         <div class="effect-info">
             <header class="effect-header">
                 <h1 class="effect-name">{{effect.name}}</h1>
@@ -47,11 +47,16 @@
         <div
             class="effect-icon-container {{effect.section}} {{#if effect.disabled}}effect-disabled{{/if}} {{#if effect.isHidden}}effect-hidden{{/if}}"
             style="height: {{iconSize}}px; width: {{iconSize}}px;"
-            data-crucible-tooltip="activeEffect"
-            data-uuid="{{effect.uuid}}"
+            {{#if canViewEffectDetails}}
+                data-crucible-tooltip="activeEffect"
+                data-uuid="{{effect.uuid}}"
+            {{else}}
+                data-tooltip-text="{{effect.name}}"
+            {{/if}}
+            data-tooltip-direction="LEFT"
         >
             <div class="icon"
-                 style="background-color: {{effect.tint}}; background-image: url('{{effect.img}}'); mask-image: url('{{effect.img}}'); -webkit-mask-image: url('{{effect.img}}'); height: {{iconSize}}px; width: {{iconSize}}px;">
+                 style="background-color: {{effect.tint}}; background-image: {{effect.imageUrl}}; mask-image: {{effect.imageUrl}}; -webkit-mask-image: {{effect.imageUrl}}; height: {{iconSize}}px; width: {{iconSize}}px;">
             </div>
             {{#if isManageMode}}
                 <i class="visibility-badge fas {{#if effect.isHidden}}fa-eye-slash{{else}}fa-eye{{/if}}" style="font-size: {{badgeSize}}px;"></i>
@@ -61,8 +66,6 @@
                     <i class="badge fas fa-toggle-off" style="font-size: {{badgeSize}}px;"></i>
                 {{else if effect.suppressed}}
                     <i class="badge fas fa-exclamation-triangle suppressed" style="font-size: {{badgeSize}}px;"></i>
-                {{else if effect.expired}}
-                    <i class="badge fas fa-clock expired" style="font-size: {{badgeSize}}px;"></i>
                 {{else if effect.isTemporary}}
                     <i class="badge fas fa-clock" style="font-size: {{badgeSize}}px;"></i>
                 {{else}}

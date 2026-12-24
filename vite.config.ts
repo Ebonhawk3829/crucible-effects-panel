@@ -6,33 +6,20 @@ import { viteStaticCopy } from "vite-plugin-static-copy";
 
 const MODULE_ID = "crucible-effects-panel";
 
-const config = Vite.defineConfig(({ command, mode }): Vite.UserConfig => {
-    const buildMode = mode === "production" ? "production" : mode === "stage" ? "stage" : "development";
+const config = Vite.defineConfig(({ mode }): Vite.UserConfig => {
+    const buildMode = mode === "production" ? "production" : "development";
     const outDir = "dist";
 
     const plugins = [checker({ typescript: true }), touchVendorMjsPlugin(outDir)];
 
     console.log(`Build mode: ${buildMode}`);
 
-    if (buildMode === "production" || buildMode === "stage") {
+    if (buildMode === "production") {
         plugins.push(...viteStaticCopy({ targets: [{ src: "README.md", dest: "." }] }));
-        if (buildMode === "production") plugins.push(deleteLockFilePlugin());
-    } else {
-        plugins.push(handleHotUpdateForEnLang(outDir), handleHotUpdateForHandlebars(outDir));
-    }
-
-    // Create dummy files for vite dev server
-    if (command === "serve") {
-        const message = "This file is for a running vite dev server and is not copied to a build";
-        fs.writeFileSync("./index.html", `<h1>${message}</h1>\n`);
-        if (!fs.existsSync("./styles")) fs.mkdirSync("./styles");
-        fs.writeFileSync(`./styles/${MODULE_ID}.css`, `/** ${message} */\n`);
-        fs.writeFileSync(`./${MODULE_ID}.mjs`, `/** ${message} */\n\nimport "./src/ts/module.ts";\n`);
-        fs.writeFileSync("./vendor.mjs", `/** ${message} */\n`);
     }
 
     const codeSplitting: Vite.Rolldown.CodeSplittingOptions =
-        buildMode === "production" || buildMode === "stage"
+        buildMode === "production"
             ? {
                   groups: [
                       {
@@ -44,7 +31,7 @@ const config = Vite.defineConfig(({ command, mode }): Vite.UserConfig => {
             : {};
 
     const minify =
-        buildMode === "production" || buildMode === "stage"
+        buildMode === "production"
             ? {
                   compress: { keepNames: { class: true, function: true } },
                   mangle: false,
@@ -53,7 +40,7 @@ const config = Vite.defineConfig(({ command, mode }): Vite.UserConfig => {
             : false;
 
     return {
-        base: command === "build" ? "./" : `/modules/${MODULE_ID}/`,
+        base: "./",
         publicDir: "static",
         define: {
             BUILD_MODE: JSON.stringify(buildMode),
@@ -88,34 +75,12 @@ const config = Vite.defineConfig(({ command, mode }): Vite.UserConfig => {
             target: "es2024",
         },
 
-        server: {
-            port: 30001,
-            open: false,
-            proxy: {
-                [`^(?!/modules/${MODULE_ID}/)`]: "http://localhost:30000/",
-                "/socket.io": {
-                    target: "ws://localhost:30000",
-                    ws: true,
-                },
-            },
-        },
         plugins,
         css: {
             devSourcemap: buildMode === "development",
         },
     };
 });
-
-function deleteLockFilePlugin(): Vite.Plugin {
-    return {
-        name: "delete-lock-file-plugin",
-        writeBundle(outputOptions) {
-            const outDir = outputOptions.dir ?? "";
-            const lockFile = path.resolve(outDir, `${MODULE_ID}.lock`);
-            fs.rmSync(lockFile, { force: true });
-        },
-    };
-}
 
 function touchVendorMjsPlugin(outDir: string): Vite.Plugin {
     // Foundry expects all esm files listed in module.json to exist: create an empty vendor module when no vendor chunk is built
@@ -126,48 +91,6 @@ function touchVendorMjsPlugin(outDir: string): Vite.Plugin {
             async handler() {
                 fs.closeSync(fs.openSync(path.resolve(outDir, "vendor.mjs"), "a"));
             },
-        },
-    };
-}
-
-function handleHotUpdateForEnLang(outDir: string): Vite.Plugin {
-    return {
-        name: "hmr-handler-en-lang",
-        apply: "serve",
-        handleHotUpdate(context) {
-            if (context.file.startsWith(path.resolve(outDir))) return;
-            if (!context.file.endsWith("/lang/en.json")) return;
-
-            const basePath = context.file.slice(context.file.indexOf("lang/"));
-            console.debug(`Updating lang file at ${basePath}`);
-            const content = fs.readFileSync(context.file, { encoding: "utf-8" });
-            fs.writeFileSync(path.join(outDir, basePath), content);
-            context.server.ws.send({
-                type: "custom",
-                event: "lang-update",
-                data: { path: `modules/${MODULE_ID}/${basePath}` },
-            });
-        },
-    };
-}
-
-function handleHotUpdateForHandlebars(outDir: string): Vite.Plugin {
-    return {
-        name: "hmr-handler-handlebars",
-        apply: "serve",
-        handleHotUpdate(context) {
-            if (context.file.startsWith(path.resolve(outDir))) return;
-            if (!context.file.endsWith(".hbs")) return;
-
-            const basePath = context.file.slice(context.file.indexOf("templates/"));
-            console.debug(`Updating template file at ${basePath}`);
-            fs.promises.copyFile(context.file, `${outDir}/${basePath}`).then(() => {
-                context.server.ws.send({
-                    type: "custom",
-                    event: "template-update",
-                    data: { path: `modules/${MODULE_ID}/${basePath}` },
-                });
-            });
         },
     };
 }

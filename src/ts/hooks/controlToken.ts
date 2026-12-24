@@ -5,7 +5,7 @@ const ControlToken: Listener = {
     listen: () => {
         Hooks.on("controlToken", () => {
             const effectsPanel = getEffectsPanel();
-            effectsPanel?.resetCurrentShownEffectInfoId();
+            effectsPanel?.clearPinnedEffect();
             effectsPanel?.exitManageMode();
             effectsPanel?.refresh();
         });

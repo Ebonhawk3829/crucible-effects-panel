@@ -13,7 +13,7 @@ This is a rebase and refactor of [DFreds Effects Panel](https://github.com/DFred
 - Hovering an effect icon shows Crucible's native effect card, including embedded condition rules.
 - Clicking an effect icon pins the enriched description and tags in the panel.
 - Right-clicking an effect uses the configured delete/disable behavior.
-- Actor owners can remove an effect from the pinned detail view; item and affix effects stay protected unless explicitly allowed.
+- Actor owners can remove an effect from the pinned detail view; effects that come from items stay protected unless explicitly allowed.
 - Panel actions default to GM permission, while effect details default to player visibility.
 - Persistent, suppressed, and disabled effects are shown by default.
 - The panel uses Crucible's fonts, frame colors, tag rendering, and effect tooltips.
@@ -44,7 +44,7 @@ npm install
 npm run build
 ```
 
-Other scripts: `npm run watch`, `npm run hot`, `npm run lint`, and `npm run link`.
+Other scripts: `npm run watch` and `npm run lint`.
 
 ## Attribution
 

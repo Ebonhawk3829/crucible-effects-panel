@@ -38,6 +38,13 @@ $panel-warning: var(--color-result-warn, #f4b22c);
         display: flex;
         flex-direction: column;
         align-items: flex-end;
+        max-height: 100vh;
+        overflow: hidden auto;
+        scrollbar-width: thin;
+
+        // Room for the icon glow, which the scrolling list would otherwise cut off
+        margin: 0 -8px;
+        padding: 0 8px;
 
         hr {
             align-self: end;
@@ -90,11 +97,16 @@ $panel-warning: var(--color-result-warn, #f4b22c);
             display: flex;
             align-items: center;
             justify-content: flex-end;
+            flex: none;
             height: 46px;
-            position: relative;
             border-radius: 4px;
             padding: 2px;
 
+            &.pinned .effect-info {
+                display: block;
+            }
+
+            // Positioned against the whole panel, not the icon, so the scrolling list does not cut it off
             .effect-info {
                 background-color: $panel-background;
                 border: 1px solid $panel-border;
@@ -104,11 +116,10 @@ $panel-warning: var(--color-result-warn, #f4b22c);
                 padding: 16px;
                 width: 420px;
                 position: absolute;
-                right: 100%;
-                top: 0;
                 z-index: 100;
                 max-height: calc(100vh - 20px);
                 overflow-y: auto;
+                user-select: text;
                 color: $panel-text;
                 font-family: var(--font-body, "Vollkorn", serif);
 
@@ -196,6 +207,8 @@ $panel-warning: var(--color-result-warn, #f4b22c);
                     transform 0.2s ease-in-out,
                     box-shadow 0.2s ease-in-out;
                 cursor: pointer;
+                // Foundry switches the mouse off for anything with the class "disabled"
+                pointer-events: auto;
 
                 &:hover {
                     transform: scale(1.05);
@@ -264,10 +277,6 @@ $panel-warning: var(--color-result-warn, #f4b22c);
 
                     &.unlimited {
                         color: $lightblue;
-                    }
-
-                    &.expired {
-                        color: $panel-warning;
                     }
 
                     &.suppressed {

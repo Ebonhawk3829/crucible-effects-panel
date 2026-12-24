@@ -5,7 +5,6 @@ import {
     ApplicationConfiguration,
     ApplicationRenderOptions,
 } from "@client/applications/_types.mjs";
-import type { NotificationOptions } from "@client/applications/ui/notifications.mjs";
 import { Settings } from "../settings.ts";
 import { EFFECT_DISPLAY, MODULE_ID, RIGHT_CLICK_BEHAVIOR, USER_FLAGS } from "../constants.ts";
 import {
@@ -30,11 +29,13 @@ const { TextEditor } = foundry.applications.ux;
 type SceneActor = Actor<TokenDocument<Scene> | null> | null;
 type PanelEffect = CrucibleEffect;
 
+/** Gap in pixels kept between a pinned card and the top or bottom of the window */
+const PINNED_CARD_MARGIN = 10;
+
 interface EffectView {
-    id: string;
     uuid: string;
     name: string;
-    img: string;
+    imageUrl: string;
     tint: string;
     section: EffectSection;
     sortTime: number;
@@ -42,9 +43,7 @@ interface EffectView {
     isHidden: boolean;
     disabled: boolean;
     suppressed: boolean;
-    expired: boolean;
     isTemporary: boolean;
-    overlay: boolean;
     maintain: string | null;
     canRemove: boolean;
     descriptionHTML: string;
@@ -77,7 +76,7 @@ class EffectsPanelAppV2 extends HandlebarsApplicationMixin(ApplicationV2) {
     #settings: Settings;
     #draggable: Draggable | null = null;
 
-    #currentShownEffectInfoId: string | null = null;
+    #pinnedEffectUuid: string | null = null;
     #isManageMode = false;
     #wasDragged = false;
 
@@ -102,15 +101,20 @@ class EffectsPanelAppV2 extends HandlebarsApplicationMixin(ApplicationV2) {
         effectsPanel: {
             id: "content",
             template: "modules/crucible-effects-panel/templates/effects-panel.hbs",
+            scrollable: [".effects-panel-container"],
         },
     };
 
-    resetCurrentShownEffectInfoId(): void {
-        this.#currentShownEffectInfoId = null;
+    clearPinnedEffect(): void {
+        this.#pinnedEffectUuid = null;
     }
 
     exitManageMode(): void {
         this.#isManageMode = false;
+    }
+
+    get #canViewEffectDetails(): boolean {
+        return game.user.role >= this.#settings.viewDetailsPermission;
     }
 
     #resolveVisibility(
@@ -153,10 +157,9 @@ class EffectsPanelAppV2 extends HandlebarsApplicationMixin(ApplicationV2) {
 
     protected override async _prepareContext(_options: ApplicationRenderOptions): Promise<object> {
         const actor = this.actor;
-        const effects = this.#actorEffects;
-        const token = this.token;
+        const effects = this.#getActorEffects(actor);
         const overrides = getEffectOverrides();
-        const canViewEffectDetails = game.user.role >= this.#settings.viewDetailsPermission;
+        const canViewEffectDetails = this.#canViewEffectDetails;
 
         const visibleEffects = effects
             .map((effect) => {
@@ -176,7 +179,6 @@ class EffectsPanelAppV2 extends HandlebarsApplicationMixin(ApplicationV2) {
                     section,
                     isHidden,
                     actor,
-                    token,
                     canViewEffectDetails,
                 }),
             ),
@@ -202,14 +204,12 @@ class EffectsPanelAppV2 extends HandlebarsApplicationMixin(ApplicationV2) {
         section,
         isHidden,
         actor,
-        token,
         canViewEffectDetails,
     }: {
         effect: PanelEffect;
         section: EffectSection;
         isHidden: boolean;
         actor: SceneActor | Actor<null> | null;
-        token: TokenDocument | foundry.data.PrototypeToken<Actor> | null;
         canViewEffectDetails: boolean;
     }): Promise<EffectView> {
         const documentTags: CrucibleEffectTags = effect.getTags?.() ?? {};
@@ -217,35 +217,26 @@ class EffectsPanelAppV2 extends HandlebarsApplicationMixin(ApplicationV2) {
         const tags = this.#mergeTags(documentTags, system?.getTags?.() ?? {});
         const itemParent = effect.parent instanceof Item ? effect.parent : null;
 
-        if (canViewEffectDetails && !tags.duration) {
-            tags.duration = this.#formatDuration(effect);
-        }
-
         const description = typeof effect.description === "string" ? effect.description : "";
         let descriptionHTML = "";
         let parentDescriptionHTML: string | null = null;
 
         if (canViewEffectDetails) {
-            descriptionHTML = await TextEditor.enrichHTML(this.#replaceTokenVariables(description, token), {
-                relativeTo: effect,
-            });
+            descriptionHTML = await TextEditor.enrichHTML(description, { relativeTo: effect });
 
             if (!descriptionHTML && itemParent) {
                 const parentDescription = this.#getItemDescription(itemParent);
                 if (parentDescription) {
-                    parentDescriptionHTML = await TextEditor.enrichHTML(
-                        this.#replaceTokenVariables(parentDescription, token),
-                        { relativeTo: itemParent },
-                    );
+                    parentDescriptionHTML = await TextEditor.enrichHTML(parentDescription, { relativeTo: itemParent });
                 }
             }
         }
 
         return {
-            id: effect.id ?? "",
             uuid: effect.uuid ?? "",
             name: effect.name,
-            img: effect.img ?? "",
+            // JSON quoting is valid CSS quoting, so quotes in a file name cannot break out of the url()
+            imageUrl: `url(${JSON.stringify(effect.img ?? "")})`,
             tint: effect.tint?.css ?? "",
             section,
             sortTime: documentTags.context?.t ?? Number.POSITIVE_INFINITY,
@@ -253,9 +244,7 @@ class EffectsPanelAppV2 extends HandlebarsApplicationMixin(ApplicationV2) {
             isHidden,
             disabled: section === "disabled",
             suppressed: section === "suppressed",
-            expired: effect.duration.expired,
             isTemporary: section === "temporary",
-            overlay: Boolean(effect.flags?.core?.overlay),
             maintain: this.#prepareMaintain(effect, actor, system),
             canRemove: this.#canRemoveEffect(effect, actor),
             descriptionHTML,
@@ -305,14 +294,6 @@ class EffectsPanelAppV2 extends HandlebarsApplicationMixin(ApplicationV2) {
         return "";
     }
 
-    #formatDuration(effect: PanelEffect): string {
-        if (effect.duration.value === Infinity) {
-            return game.i18n.localize("EffectsPanel.Unlimited");
-        }
-
-        return effect.duration.label ?? `${effect.duration.value} ${effect.duration.units}`;
-    }
-
     #prepareMaintain(
         effect: PanelEffect,
         actor: SceneActor | Actor<null> | null,
@@ -331,11 +312,18 @@ class EffectsPanelAppV2 extends HandlebarsApplicationMixin(ApplicationV2) {
             : game.i18n.localize("EffectsPanel.Maintain");
     }
 
-    #canRemoveEffect(effect: PanelEffect, actor: SceneActor | Actor<null> | null): boolean {
+    /** Whether the user may change effects on this actor at all, before looking at where the effect comes from */
+    #canChangeEffects(actor: SceneActor | Actor<null> | null): boolean {
         if (!actor?.testUserPermission(game.user, "OWNER")) return false;
-        if (game.user.role < this.#settings.allowRightClick) return false;
-        if (effect.parent instanceof Item && !this.#settings.allowRightClickingItemEffects) return false;
-        return true;
+        return game.user.role >= this.#settings.allowRightClick;
+    }
+
+    #isProtectedItemEffect(effect: PanelEffect): boolean {
+        return effect.parent instanceof Item && !this.#settings.allowRightClickingItemEffects;
+    }
+
+    #canRemoveEffect(effect: PanelEffect, actor: SceneActor | Actor<null> | null): boolean {
+        return this.#canChangeEffects(actor) && !this.#isProtectedItemEffect(effect);
     }
 
     #buildSections(effects: EffectView[]): EffectSectionView[] {
@@ -383,9 +371,15 @@ class EffectsPanelAppV2 extends HandlebarsApplicationMixin(ApplicationV2) {
         this.#draggable = new Draggable(this.element, {
             limit: this.#dragLimit(leftPosition),
             threshold: 10,
+            // Leave the pinned card alone so its text can be selected, and the list itself so its scrollbar works
+            filterTarget: (target: EventTarget) =>
+                target instanceof Element &&
+                !target.closest(".effect-info") &&
+                !target.matches(".effects-panel-container"),
             onDragStart: () => {
                 this.#wasDragged = true;
             },
+            onDrag: () => this.#positionPinnedCard(),
             onDragEnd: (_element: HTMLElement, _x: number, y: number) => {
                 setTimeout(() => {
                     this.#resetZIndex();
@@ -402,12 +396,7 @@ class EffectsPanelAppV2 extends HandlebarsApplicationMixin(ApplicationV2) {
             top: this.#getTopPosition(),
         });
 
-        if (this.#currentShownEffectInfoId) {
-            const effectInfo = this.element.querySelector<HTMLElement>(
-                `[data-effect-id="${this.#currentShownEffectInfoId}"] .effect-info`,
-            );
-            if (effectInfo) effectInfo.style.display = "block";
-        }
+        this.#updatePinnedEffect();
     }
 
     protected override _preClose(_options: ApplicationClosingOptions): Promise<void> {
@@ -415,16 +404,47 @@ class EffectsPanelAppV2 extends HandlebarsApplicationMixin(ApplicationV2) {
         return Promise.resolve();
     }
 
-    updateLeftPosition(): void {
+    updatePosition(): void {
         if (!this.#draggable) return;
         if (!this.element?.isConnected) return;
 
         const leftPosition = this.#getLeftPosition();
-        this.element.style.left = `${leftPosition}px`;
+        this.setPosition({ left: leftPosition, top: this.#getTopPosition() });
 
-        // Keep the draggable's horizontal lock in sync with the new position so
-        // a subsequent drag does not snap the panel back to its old location.
+        // Keep the draggable's limits in sync with the new position so a
+        // subsequent drag does not snap the panel back to its old location.
         this.#draggable.setLimit(this.#dragLimit(leftPosition));
+        this.#positionPinnedCard();
+    }
+
+    /**
+     * Shows the card of the pinned effect and hides all others. The icon of the
+     * pinned effect loses its hover card, which would only repeat the pinned one:
+     * Foundry shows no tooltip for an element with an empty data-tooltip.
+     */
+    #updatePinnedEffect(): void {
+        for (const item of this.element.querySelectorAll<HTMLElement>(".effect-item")) {
+            const isPinned = item.dataset.effectUuid === this.#pinnedEffectUuid;
+            item.classList.toggle("pinned", isPinned);
+            item.querySelector(".effect-icon-container")?.toggleAttribute("data-tooltip", isPinned);
+        }
+
+        this.#positionPinnedCard();
+    }
+
+    /** Lines the pinned card up with its icon, moved as far as needed to stay inside the window */
+    #positionPinnedCard(): void {
+        const item = this.element.querySelector<HTMLElement>(".effect-item.pinned");
+        const card = item?.querySelector<HTMLElement>(".effect-info");
+        if (!item || !card) return;
+
+        const panelBox = this.element.getBoundingClientRect();
+        const itemBox = item.getBoundingClientRect();
+        const lowestTop = window.innerHeight - PINNED_CARD_MARGIN - card.offsetHeight;
+        const top = Math.max(PINNED_CARD_MARGIN, Math.min(itemBox.top, lowestTop));
+
+        card.style.top = `${top - panelBox.top}px`;
+        card.style.right = `${panelBox.right - itemBox.left}px`;
     }
 
     #getLeftPosition(): number {
@@ -460,7 +480,7 @@ class EffectsPanelAppV2 extends HandlebarsApplicationMixin(ApplicationV2) {
     #dragLimit(leftPosition: number): { x: [number, number]; y: [number, number] } {
         return {
             x: [leftPosition, leftPosition],
-            y: [0, window.innerHeight - 42],
+            y: [0, Math.max(0, window.innerHeight - this.element.offsetHeight)],
         };
     }
 
@@ -490,6 +510,9 @@ class EffectsPanelAppV2 extends HandlebarsApplicationMixin(ApplicationV2) {
         const manageToggle = this.element.querySelector<HTMLElement>("button.manage-toggle");
         manageToggle?.addEventListener("click", this.#onManageToggleClick.bind(this));
         manageToggle?.addEventListener("contextmenu", this.#onManageToggleRightClick.bind(this));
+
+        const list = this.element.querySelector<HTMLElement>(".effects-panel-container");
+        list?.addEventListener("scroll", () => this.#positionPinnedCard());
     }
 
     #onManageToggleClick(): void {
@@ -499,7 +522,7 @@ class EffectsPanelAppV2 extends HandlebarsApplicationMixin(ApplicationV2) {
 
         this.#isManageMode = !this.#isManageMode;
 
-        this.#currentShownEffectInfoId = null;
+        this.clearPinnedEffect();
 
         this.refresh();
     }
@@ -541,22 +564,10 @@ class EffectsPanelAppV2 extends HandlebarsApplicationMixin(ApplicationV2) {
             return;
         }
 
-        const effectItem = (event.currentTarget as HTMLElement).closest<HTMLElement>(".effect-item");
-        const effectInfo = effectItem?.querySelector<HTMLElement>(".effect-info");
-        if (!effectItem || !effectInfo) return;
-
-        const effectId = effectItem.dataset.effectId;
-
-        if (effectInfo.style.display === "block") {
-            effectInfo.style.display = "none";
-            this.#currentShownEffectInfoId = null;
-        } else {
-            for (const info of this.element.querySelectorAll<HTMLElement>(".effect-info")) {
-                info.style.display = "none";
-            }
-            effectInfo.style.display = "block";
-            this.#currentShownEffectInfoId = effectId ?? null;
-        }
+        const effectUuid = this.#effectUuidFromEvent(event) ?? null;
+        this.#pinnedEffectUuid = effectUuid === this.#pinnedEffectUuid ? null : effectUuid;
+        this.#updatePinnedEffect();
+        game.tooltip.deactivate();
     }
 
     #onManageModeIconClick(event: Event): void {
@@ -578,32 +589,18 @@ class EffectsPanelAppV2 extends HandlebarsApplicationMixin(ApplicationV2) {
         const effect = this.#effectFromEvent(event);
         if (!effect) return;
 
-        if (!this.#canRemoveEffect(effect, this.actor)) return;
+        if (!this.#canChangeEffects(this.actor)) return;
 
-        const section = this.#getEffectSection(effect);
-        const rightClickBehavior = this.#getRightClickBehavior({
-            isTemporary: section === "temporary",
-            isShiftOrAlt: event.shiftKey || event.altKey,
-        });
+        const isShiftOrAlt = event.shiftKey || event.altKey;
 
         await this.#handleEffectChange({
             eventX: event.clientX,
             eventY: event.clientY,
             effect,
-            rightClickBehavior,
+            rightClickBehavior: isShiftOrAlt
+                ? this.#settings.shiftRightClickBehavior
+                : this.#settings.rightClickBehavior,
         });
-    }
-
-    #getRightClickBehavior({ isTemporary, isShiftOrAlt }: { isTemporary: boolean; isShiftOrAlt: boolean }): string {
-        if (isTemporary && isShiftOrAlt) {
-            return this.#settings.temporaryEffectsShiftRightClickBehavior;
-        } else if (!isTemporary && isShiftOrAlt) {
-            return this.#settings.persistentEffectsShiftRightClickBehavior;
-        } else if (isTemporary) {
-            return this.#settings.temporaryEffectsRightClickBehavior;
-        } else {
-            return this.#settings.persistentEffectsRightClickBehavior;
-        }
     }
 
     async #handleEffectChange({
@@ -617,17 +614,12 @@ class EffectsPanelAppV2 extends HandlebarsApplicationMixin(ApplicationV2) {
         effect: PanelEffect;
         rightClickBehavior: string;
     }): Promise<void> {
-        if (effect.parent instanceof Item && !this.#settings.allowRightClickingItemEffects) {
-            const item = effect.parent;
-            ui.notifications.warn(game.i18n.localize("EffectsPanel.DisablingOrDeletingItemEffectsNotAllowed"), {
-                actions: [
-                    {
-                        label: game.i18n.localize("EffectsPanel.OpenItem"),
-                        icon: "fas fa-suitcase",
-                        callback: () => item.sheet?.render(true),
-                    },
-                ],
-            } as NotificationOptions);
+        if (this.#isProtectedItemEffect(effect)) {
+            ui.notifications.warn(
+                game.i18n.localize("EffectsPanel.DisablingOrDeletingItemEffectsNotAllowed", {
+                    item: (effect.parent as Item).toAnchor().outerHTML,
+                }),
+            );
             return;
         }
 
@@ -720,46 +712,24 @@ class EffectsPanelAppV2 extends HandlebarsApplicationMixin(ApplicationV2) {
 
         if (this.#isManageMode) return;
 
+        if (!this.#canViewEffectDetails) return;
+
         this.#effectFromEvent(event)?.sheet?.render(true);
     }
 
-    #effectFromEvent(event: Event): PanelEffect | undefined {
-        const effectItem = (event.currentTarget as HTMLElement).closest<HTMLElement>(".effect-item");
-        const effectId = effectItem?.dataset.effectId;
-
-        return this.#getActorEffects(this.actor).find((effect) => effect.id === effectId);
+    #effectUuidFromEvent(event: Event): string | undefined {
+        return (event.currentTarget as HTMLElement).closest<HTMLElement>(".effect-item")?.dataset.effectUuid;
     }
 
-    get #actorEffects(): PanelEffect[] {
-        return this.#getActorEffects(this.actor);
+    /** Matches on UUID, because effects from two different items can share the same id */
+    #effectFromEvent(event: Event): PanelEffect | undefined {
+        const effectUuid = this.#effectUuidFromEvent(event);
+        return this.#getActorEffects(this.actor).find((effect) => effect.uuid === effectUuid);
     }
 
     get actor(): SceneActor | Actor<null> | null {
         const userActor = game.user?.character as Actor<null> | null;
         return canvas.tokens.controlled[0]?.actor ?? userActor ?? null;
-    }
-
-    get token(): TokenDocument | foundry.data.PrototypeToken<Actor> | null {
-        const controlledToken = canvas.tokens.controlled[0]?.document;
-        if (controlledToken) return controlledToken;
-
-        const actor = this.actor;
-        return actor?.token ?? actor?.prototypeToken ?? null;
-    }
-
-    /**
-     * Replaces `{{token.<path>}}` placeholders in the given text with the
-     * matching property on the base token (e.g. `{{token.name}}`). Any path
-     * available on the token document is supported. Unknown paths are left
-     * untouched.
-     */
-    #replaceTokenVariables(text: string, token: TokenDocument | foundry.data.PrototypeToken<Actor> | null): string {
-        if (!token || !text) return text;
-
-        return text.replace(/\{\{\s*token\.([\w.-]+)\s*\}\}/g, (match, path: string) => {
-            const value = foundry.utils.getProperty(token, path);
-            return value !== undefined && value !== null ? String(value) : match;
-        });
     }
 
     #getActorEffects(actor: SceneActor | Actor<null> | null): PanelEffect[] {

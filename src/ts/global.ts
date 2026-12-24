@@ -48,7 +48,7 @@ declare global {
         const ui: FoundryUI<ActorDirectory, ItemDirectory, ChatLog, CompendiumDirectory, CombatTracker, Hotbar<Macro>>;
     }
 
-    const BUILD_MODE: "development" | "stage" | "production";
+    const BUILD_MODE: "development" | "production";
 
     interface EffectsPanelModule extends Module {
         effectsPanel: EffectsPanelAppV2;

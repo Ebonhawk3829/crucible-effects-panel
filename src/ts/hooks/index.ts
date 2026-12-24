@@ -2,13 +2,11 @@ import { CanvasReady } from "./canvasReady.ts";
 import { ControlToken } from "./controlToken.ts";
 import { CrudActiveEffects } from "./crudActiveEffects.ts";
 import { CrudItems } from "./crudItems.ts";
-import { HotReload } from "./hot-reload.ts";
 import { Init } from "./init.ts";
 import { Ready } from "./ready.ts";
 import { RtcSettingsChanged } from "./rtcSettingsChanged.ts";
 import { Setup } from "./setup.ts";
 import { UpdateCombat } from "./updateCombat.ts";
-import { UpdateToken } from "./updateToken.ts";
 import { UpdateWorldTime } from "./updateWorldTime.ts";
 
 interface Listener {
@@ -18,7 +16,6 @@ interface Listener {
 const HooksEffectsPanel: Listener = {
     listen(): void {
         const listeners: Listener[] = [
-            HotReload,
             Init,
             Ready,
             Setup,
@@ -28,7 +25,6 @@ const HooksEffectsPanel: Listener = {
             CrudActiveEffects,
             CrudItems,
             UpdateCombat,
-            UpdateToken,
             UpdateWorldTime,
         ];
 

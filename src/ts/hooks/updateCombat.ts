@@ -7,6 +7,13 @@ const UpdateCombat: Listener = {
             if (!("round" in changes) && !("turn" in changes)) return;
             getEffectsPanel()?.refresh();
         });
+
+        // Ending combat, or removing whoever's turn it is, changes durations and the Maintain button too
+        for (const hook of ["deleteCombat", "deleteCombatant"]) {
+            Hooks.on(hook, () => {
+                getEffectsPanel()?.refresh();
+            });
+        }
     },
 };
 

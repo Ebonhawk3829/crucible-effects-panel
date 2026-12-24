@@ -23,21 +23,15 @@
 
         "SettingAllowRightClickingItemEffects": "Allow Right-Clicking on Item Effects",
         "SettingAllowRightClickingItemEffectsHint": "If enabled, the user will be able to execute the right-click behavior on effects provided by items.",
-        "DisablingOrDeletingItemEffectsNotAllowed": "Disabling or deleting effects provided by items is not enabled.",
-        "OpenItem": "Open Item",
+        "DisablingOrDeletingItemEffectsNotAllowed": "Disabling or deleting effects provided by items is not enabled. Open the item instead: {item}",
 
         "SettingIconSize": "Icon Size",
         "SettingIconSizeHint": "This defines the size of the icons in the effects panel.",
 
-        "SettingPersistentEffectsRightClickBehavior": "Persistent Effects Right-Click Behavior",
-        "SettingPersistentEffectsRightClickBehaviorHint": "This defines the behavior when right-clicking a persistent effect.",
-        "SettingTemporaryEffectsRightClickBehavior": "Temporary Effects Right-Click Behavior",
-        "SettingTemporaryEffectsRightClickBehaviorHint": "This defines the behavior when right-clicking a temporary effect.",
-
-        "SettingPersistentEffectsShiftRightClickBehavior": "Persistent Effects Shift Right-Click Behavior",
-        "SettingPersistentEffectsShiftRightClickBehaviorHint": "This defines the behavior when shift right-clicking (or alt right-clicking in Firefox) a persistent effect.",
-        "SettingTemporaryEffectsShiftRightClickBehavior": "Temporary Effects Shift Right-Click Behavior",
-        "SettingTemporaryEffectsShiftRightClickBehaviorHint": "This defines the behavior when shift right-clicking (or alt right-clicking in Firefox) a temporary effect.",
+        "SettingRightClickBehavior": "Right-Click Behavior",
+        "SettingRightClickBehaviorHint": "This defines the behavior when right-clicking an effect.",
+        "SettingShiftRightClickBehavior": "Shift Right-Click Behavior",
+        "SettingShiftRightClickBehaviorHint": "This defines the behavior when shift right-clicking (or alt right-clicking in Firefox) an effect.",
 
         "SettingAllowRightClick": "Allow Right-Click",
         "SettingAllowRightClickHint": "This defines the minimum permission level to execute the right-click behavior on an effect. Setting this to None will never allow right-clicking an effect.",
@@ -56,14 +50,13 @@
         "SectionSuppressed": "Suppressed",
         "SectionDisabled": "Disabled",
 
-        "Unlimited": "Unlimited",
         "DeleteOrDisableEffect": "Delete or Disable Effect",
         "DeleteOrDisableEffectContent": "Delete or disable {effect}?",
         "Delete": "Delete",
         "Enable": "Enable",
         "Disable": "Disable",
         "Maintain": "Maintain",
-        "MaintainCost": "Maintain ({cost})",
+        "MaintainCost": "Maintain ({cost} Focus)",
         "RemoveEffect": "Remove Effect",
         "RemoveEffectContent": "Remove {effect} from this actor?"
     }

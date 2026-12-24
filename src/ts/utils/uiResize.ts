@@ -16,7 +16,7 @@ function uiResize(): void {
     if (!target) return;
 
     const observer = new ResizeObserver(() => {
-        getEffectsPanel()?.updateLeftPosition();
+        getEffectsPanel()?.updatePosition();
     });
     observer.observe(target);
 }

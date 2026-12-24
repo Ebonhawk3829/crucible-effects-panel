@@ -3,10 +3,8 @@ import { getEffectsPanel } from "./utils/gets.ts";
 
 class Settings {
     // Settings keys
-    #PERSISTENT_EFFECTS_RIGHT_CLICK_BEHAVIOR = "persistentEffectsRightClickBehavior";
-    #TEMPORARY_EFFECTS_RIGHT_CLICK_BEHAVIOR = "temporaryEffectsRightClickBehavior";
-    #PERSISTENT_EFFECTS_SHIFT_RIGHT_CLICK_BEHAVIOR = "persistentEffectsShiftRightClickBehavior";
-    #TEMPORARY_EFFECTS_SHIFT_RIGHT_CLICK_BEHAVIOR = "temporaryEffectsShiftRightClickBehavior";
+    #RIGHT_CLICK_BEHAVIOR = "rightClickBehavior";
+    #SHIFT_RIGHT_CLICK_BEHAVIOR = "shiftRightClickBehavior";
 
     #ALLOW_RIGHT_CLICKING_ITEM_EFFECTS = "allowRightClickingItemEffects";
 
@@ -80,6 +78,7 @@ class Settings {
             config: true,
             default: false,
             type: Boolean,
+            onChange: () => getEffectsPanel()?.refresh(),
         });
 
         game.settings.register(MODULE_ID, this.#ICON_SIZE, {
@@ -96,9 +95,9 @@ class Settings {
             onChange: () => getEffectsPanel()?.refresh(),
         });
 
-        game.settings.register(MODULE_ID, this.#PERSISTENT_EFFECTS_RIGHT_CLICK_BEHAVIOR, {
-            name: "EffectsPanel.SettingPersistentEffectsRightClickBehavior",
-            hint: "EffectsPanel.SettingPersistentEffectsRightClickBehaviorHint",
+        game.settings.register(MODULE_ID, this.#RIGHT_CLICK_BEHAVIOR, {
+            name: "EffectsPanel.SettingRightClickBehavior",
+            hint: "EffectsPanel.SettingRightClickBehaviorHint",
             scope: "client",
             config: true,
             default: RIGHT_CLICK_BEHAVIOR.DIALOG,
@@ -107,31 +106,9 @@ class Settings {
             onChange: () => getEffectsPanel()?.refresh(),
         });
 
-        game.settings.register(MODULE_ID, this.#TEMPORARY_EFFECTS_RIGHT_CLICK_BEHAVIOR, {
-            name: "EffectsPanel.SettingTemporaryEffectsRightClickBehavior",
-            hint: "EffectsPanel.SettingTemporaryEffectsRightClickBehaviorHint",
-            scope: "client",
-            config: true,
-            default: RIGHT_CLICK_BEHAVIOR.DIALOG,
-            choices: rightClickBehaviors,
-            type: String,
-            onChange: () => getEffectsPanel()?.refresh(),
-        });
-
-        game.settings.register(MODULE_ID, this.#PERSISTENT_EFFECTS_SHIFT_RIGHT_CLICK_BEHAVIOR, {
-            name: "EffectsPanel.SettingPersistentEffectsShiftRightClickBehavior",
-            hint: "EffectsPanel.SettingPersistentEffectsShiftRightClickBehaviorHint",
-            scope: "client",
-            config: true,
-            default: RIGHT_CLICK_BEHAVIOR.DELETE,
-            choices: rightClickBehaviors,
-            type: String,
-            onChange: () => getEffectsPanel()?.refresh(),
-        });
-
-        game.settings.register(MODULE_ID, this.#TEMPORARY_EFFECTS_SHIFT_RIGHT_CLICK_BEHAVIOR, {
-            name: "EffectsPanel.SettingTemporaryEffectsShiftRightClickBehavior",
-            hint: "EffectsPanel.SettingTemporaryEffectsShiftRightClickBehaviorHint",
+        game.settings.register(MODULE_ID, this.#SHIFT_RIGHT_CLICK_BEHAVIOR, {
+            name: "EffectsPanel.SettingShiftRightClickBehavior",
+            hint: "EffectsPanel.SettingShiftRightClickBehaviorHint",
             scope: "client",
             config: true,
             default: RIGHT_CLICK_BEHAVIOR.DELETE,
@@ -184,39 +161,21 @@ class Settings {
     }
 
     /**
-     * Returns the game setting for the persistent right-click behavior
+     * Returns the game setting for the right-click behavior
      *
      * @returns the string representing the behavior
      */
-    get persistentEffectsRightClickBehavior(): string {
-        return game.settings.get(MODULE_ID, this.#PERSISTENT_EFFECTS_RIGHT_CLICK_BEHAVIOR) as unknown as string;
+    get rightClickBehavior(): string {
+        return game.settings.get(MODULE_ID, this.#RIGHT_CLICK_BEHAVIOR) as unknown as string;
     }
 
     /**
-     * Returns the game setting for the temporary right-click behavior
+     * Returns the game setting for the shift right-click behavior
      *
      * @returns the string representing the behavior
      */
-    get temporaryEffectsRightClickBehavior(): string {
-        return game.settings.get(MODULE_ID, this.#TEMPORARY_EFFECTS_RIGHT_CLICK_BEHAVIOR) as unknown as string;
-    }
-
-    /**
-     * Returns the game setting for the persistent shift right-click behavior
-     *
-     * @returns the string representing the behavior
-     */
-    get persistentEffectsShiftRightClickBehavior(): string {
-        return game.settings.get(MODULE_ID, this.#PERSISTENT_EFFECTS_SHIFT_RIGHT_CLICK_BEHAVIOR) as unknown as string;
-    }
-
-    /**
-     * Returns the game setting for the temporary shift right-click behavior
-     *
-     * @returns the string representing the behavior
-     */
-    get temporaryEffectsShiftRightClickBehavior(): string {
-        return game.settings.get(MODULE_ID, this.#TEMPORARY_EFFECTS_SHIFT_RIGHT_CLICK_BEHAVIOR) as unknown as string;
+    get shiftRightClickBehavior(): string {
+        return game.settings.get(MODULE_ID, this.#SHIFT_RIGHT_CLICK_BEHAVIOR) as unknown as string;
     }
 
     /**
